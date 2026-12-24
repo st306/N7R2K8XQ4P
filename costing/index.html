@@ -1,0 +1,920 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Site Costing"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>STP Site Costing</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#f3f2ee; --paper:#ffffff; --ink:#1c1f22; --ink-2:#4a5057; --ink-3:#7a8088;
+  --rule:#d9d6cf; --rule-2:#ebe8e2; --accent:#1f4e5f; --accent-ink:#ffffff; --accent-soft:#e3edf0;
+  --gap:#b3261e; --gap-bg:#fbe9e7; --pcn:#8a5a00; --pcn-bg:#fdf1d8;
+  --src:#4b5d6b; --src-bg:#e6ecf1; --stp:#3a3f45; --stp-bg:#ecebe7;
+  --lock:#1d5c3a; --lock-bg:#e2f1e8; --focus:#2f7fa0; --shadow:0 1px 0 rgba(0,0,0,.04);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181b; --paper:#1d2125; --ink:#e8e6e1; --ink-2:#b5b9bd; --ink-3:#868c92;
+    --rule:#353b41; --rule-2:#2a2f34; --accent:#7fb7c9; --accent-ink:#0f1a1e; --accent-soft:#22343b;
+    --gap:#ff8a80; --gap-bg:#3a1f1d; --pcn:#f0c060; --pcn-bg:#3a2f17;
+    --src:#a9bccb; --src-bg:#25313a; --stp:#d2d0cb; --stp-bg:#2b2f33;
+    --lock:#86d3a6; --lock-bg:#1c3226; --focus:#7fb7c9; --shadow:none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181b; --paper:#1d2125; --ink:#e8e6e1; --ink-2:#b5b9bd; --ink-3:#868c92;
+  --rule:#353b41; --rule-2:#2a2f34; --accent:#7fb7c9; --accent-ink:#0f1a1e; --accent-soft:#22343b;
+  --gap:#ff8a80; --gap-bg:#3a1f1d; --pcn:#f0c060; --pcn-bg:#3a2f17;
+  --src:#a9bccb; --src-bg:#25313a; --stp:#d2d0cb; --stp-bg:#2b2f33;
+  --lock:#86d3a6; --lock-bg:#1c3226; --focus:#7fb7c9; --shadow:none;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 48px}
+.num,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+h1{font-size:20px;margin:0;letter-spacing:.01em}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:14px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+p{margin:6px 0}
+.muted{color:var(--ink-3)}
+.small{font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.top .sum{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.top .big{font-size:20px;font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;letter-spacing:.04em;white-space:nowrap}
+.b-lock{background:var(--lock-bg);color:var(--lock)}
+.b-draft{background:var(--stp-bg);color:var(--stp)}
+.banner{margin:10px 0;padding:10px 12px;border-left:4px solid var(--pcn);background:var(--pcn-bg);color:var(--ink);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.banner.lockb{border-color:var(--lock);background:var(--lock-bg)}
+.banner.err{border-color:var(--gap);background:var(--gap-bg)}
+.banner strong{font-weight:700}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin:10px 0 14px;border-bottom:1px solid var(--rule);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink-2);font:inherit;font-weight:500;border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2);font-weight:500;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:3px;min-height:44px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:88px;resize:vertical}
+input[type=number]{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+input:disabled,select:disabled,textarea:disabled{opacity:.7;background:var(--rule-2)}
+input.isgap{border-color:var(--gap);background:var(--gap-bg)}
+button.btn{min-height:44px;padding:0 16px;font:inherit;font-weight:600;border-radius:3px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.btn.warn{border-color:var(--gap);color:var(--gap)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.end{justify-content:flex-end}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.s-gap{background:var(--gap-bg);color:var(--gap)}
+.s-pcn{background:var(--pcn-bg);color:var(--pcn)}
+.s-stp{background:var(--stp-bg);color:var(--stp)}
+.s-src{background:var(--src-bg);color:var(--src)}
+.gaptxt{color:var(--gap);font-weight:600}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:4px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule-2);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600;background:var(--bg);white-space:nowrap}
+td.r,th.r{text-align:right}
+td.num{white-space:nowrap}
+tr.stage td{background:var(--accent-soft);font-weight:700;color:var(--ink)}
+tr.trade td{font-weight:600;color:var(--ink-2);font-size:13px;background:var(--rule-2)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.geo{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:10px}
+.geo div{background:var(--bg);padding:6px 8px;border-radius:3px;font-size:13px}
+.geo b{display:block;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+.roomhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.roomhead .t{font-weight:700;font-size:16px}
+.planbox{position:relative;width:100%;border:1px solid var(--rule);background:var(--paper);border-radius:4px;overflow:hidden;touch-action:manipulation}
+.planbox img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:280px;border:2px dashed var(--rule);border-radius:4px;color:var(--ink-3);text-align:center;padding:24px;background:repeating-linear-gradient(0deg,transparent,transparent 23px,var(--rule-2) 23px,var(--rule-2) 24px),repeating-linear-gradient(90deg,transparent,transparent 23px,var(--rule-2) 23px,var(--rule-2) 24px)}
+.placeholder strong{color:var(--ink);font-size:17px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--gap);color:#fff;border:2px solid #fff;font:600 14px/28px "IBM Plex Mono",monospace;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;padding:0}
+.pin.flash{animation:fl 1s ease 2}
+@keyframes fl{50%{transform:translate(-50%,-50%) scale(1.5)}}
+.filebtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-weight:600;cursor:pointer;overflow:hidden}
+.filebtn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.thumb{max-width:160px;max-height:120px;border:1px solid var(--rule);border-radius:3px;display:block}
+.item{display:grid;gap:8px 12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));align-items:end}
+.item .wide{grid-column:span 2}
+.itemfoot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule)}
+.qtyshow{min-height:44px;display:flex;align-items:center;padding:0 10px;background:var(--bg);border-radius:3px;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.grp{margin:18px 0 8px;font-weight:700;font-size:15px;border-bottom:1px solid var(--ink);padding-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:12px}
+.kpi.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.kpi .l{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;margin-top:4px}
+.kpi .s{font-size:13px;color:var(--ink-2);margin-top:2px}
+ul.warn{margin:0;padding-left:18px}
+ul.warn li{margin:4px 0}
+.msg{font-size:14px;font-weight:600;color:var(--lock)}
+.msg.bad{color:var(--gap)}
+a{color:var(--accent)}
+a.pinlink{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:600}
+.confirm{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--gap);border-radius:3px;background:var(--gap-bg)}
+.hide{display:none!important}
+@media (max-width:520px){
+  .item .wide{grid-column:auto}
+  .top .big{font-size:18px}
+  th,td{padding:7px 8px}
+}
+</style>
+<div class="wrap" id="app">
+  <header class="top">
+    <div>
+      <h1>STP Site Costing</h1>
+      <div class="small muted" id="hdrAddr"></div>
+    </div>
+    <div class="sum">
+      <span class="badge" id="hdrLock"></span>
+      <span class="small muted" id="hdrSpec"></span>
+      <span class="small" id="cloudStatus"></span>
+      <span class="big num" id="hdrTotal"></span>
+    </div>
+  </header>
+  <div id="banners"></div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="main"></main>
+  <p class="small muted" style="margin-top:24px">This tool costs the refurb only. Offer maths lives in the Deal Engine. Rates <span id="ratesVer"></span>.</p>
+</div>
+<script>
+"use strict";
+const RATES = {
+  "version": "v0.1 13 Nov 2026",
+  "source_note": "Copied from STP Room Pricing Calculator [DRAFT] 27 Oct 2026 Rates tab (read 13 Nov 2026), which takes STP Viewing Cost Rate Gaps [LIVE]. New socket line from Stu 13 Nov 2026 (chat). Low and High are all-in £ per unit. Blank = quote required (GAP, never 0).",
+  "heights": {"modern": 2.4, "tenement": null, "note": "Modern 2.4 m from the calculator. Tenement height not given by Stu: GAP until he sets it; user types it."},
+  "contingency_pct": 10,
+  "rates": [
+    {"id":"plaster","item":"Plastering (walls and ceiling)","unit":"m2","trade":"Plasterer","stage":"Wall preparation and finishes","low":15,"high":15,"material":2.86,"status":"STP rate","qty":"plaster","source":"Stu rate 11 Oct (Viewing Cost Rate Gaps tab 1). Labour unchecked."},
+    {"id":"floor","item":"Flooring, supply and fit","unit":"m2","trade":"Joiner","stage":"Floor preparation and finishes","low":20,"high":20,"material":13.44,"status":"STP rate","qty":"floor","source":"Stu rate 11 Oct. Underlay not included. Check."},
+    {"id":"tile","item":"Tiling, supply and fit","unit":"m2","trade":"Tiler","stage":"Floor preparation and finishes","low":45,"high":45,"material":12.31,"status":"STP rate","qty":"floor","source":"Stu rate 11 Oct. Checked OK against Jewson."},
+    {"id":"skirting","item":"Skirting, fitted","unit":"4.2 m length","trade":"Joiner","stage":"Fixtures and fittings","low":12,"high":12,"material":10.77,"status":"STP rate","qty":"perimeter42","source":"Stu rate 11 Oct incl fit. Materials about 90%. Check."},
+    {"id":"door_int","item":"Internal door, supply and fit","unit":"each","trade":"Joiner","stage":"Fixtures and fittings","low":140,"high":140,"material":90,"status":"STP rate","qty":"count","source":"Stu rate 11 Oct: £90 door + £50 fit. Ironmongery not included."},
+    {"id":"paint_mat","item":"Paint, materials","unit":"room","trade":"Decorator","stage":"Decoration","low":50,"high":50,"material":50,"status":"STP rate","qty":"room","source":"Stu rate 11 Oct. Materials only."},
+    {"id":"paint_lab","item":"Paint, labour","unit":"room","trade":"Decorator","stage":"Decoration","low":150,"high":150,"material":0,"status":"STP rate","qty":"room","source":"Stu allowance 24 Oct. Not a sourced market rate."},
+    {"id":"rad","item":"Radiator, supply and fit","unit":"each","trade":"Plumber","stage":"Heating and cooling","low":150,"high":150,"material":100,"status":"STP rate","qty":"count","source":"Stu rate 11 Oct: £100 + £50 fit."},
+    {"id":"socket_new","item":"Additional double socket, new","unit":"each","trade":"Electrician","stage":"Wired appliances","low":100,"high":100,"material":null,"status":"STP rate","qty":"count","source":"Stu 13 Nov 2026 (chat): about £100 per power point. Unverified against a quote."},
+    {"id":"socket_rep","item":"Double socket, replace","unit":"each","trade":"Electrician","stage":"Wired appliances","low":70,"high":100,"material":null,"status":"Sourced range","qty":"count","source":"profixhomeservices.co.uk, checked 25 Oct 2026"},
+    {"id":"switch","item":"Light switch, replace","unit":"each","trade":"Electrician","stage":"Wired appliances","low":70,"high":100,"material":null,"status":"Sourced range","qty":"count","source":"profixhomeservices.co.uk, checked 25 Oct 2026"},
+    {"id":"light","item":"Ceiling light fitting","unit":"each","trade":"Electrician","stage":"Wired appliances","low":80,"high":120,"material":20.88,"status":"Sourced range","qty":"count","source":"profixhomeservices.co.uk, checked 25 Oct 2026; material B&Q per Stu"},
+    {"id":"cu","item":"Consumer unit, supply and fit","unit":"each","trade":"Electrician","stage":"Wired appliances","low":660,"high":800,"material":null,"status":"Sourced range","qty":"count","source":"tncelectrics.co.uk/pricing, checked 25 Oct 2026; high is Stu's £800"},
+    {"id":"alarms","item":"Smoke and heat alarm package (2 smoke, 1 heat)","unit":"package","trade":"Electrician","stage":"Wired appliances","low":252,"high":252,"material":null,"status":"Sourced price","qty":"count","source":"tncelectrics.co.uk/pricing, checked 25 Oct 2026"},
+    {"id":"eicr","item":"EICR","unit":"each","trade":"Electrician","stage":"Preliminaries","low":174,"high":174,"material":null,"status":"Sourced price","qty":"count","source":"tncelectrics.co.uk/pricing, checked 25 Oct 2026. Report only."},
+    {"id":"gas","item":"Gas safety certificate","unit":"visit","trade":"Plumber","stage":"Preliminaries","low":78,"high":78,"material":null,"status":"Sourced price","qty":"count","source":"landlord-property-maintenance.co.uk, checked 25 Oct 2026"},
+    {"id":"epc","item":"EPC","unit":"each","trade":"Surveyor","stage":"Preliminaries","low":90,"high":90,"material":null,"status":"Sourced price","qty":"count","source":"landlord-property-maintenance.co.uk, checked 25 Oct 2026"},
+    {"id":"gutter","item":"Gutter, supply and fit","unit":"m","trade":"Builder","stage":"External","low":30,"high":55,"material":null,"status":"Sourced range","qty":"count","source":"centralscotlandroofline.uk, checked 25 Oct 2026"},
+    {"id":"fascia","item":"Fascia and soffit, fitted","unit":"m","trade":"Builder","stage":"External","low":75,"high":130,"material":null,"status":"Sourced range","qty":"count","source":"centralscotlandroofline.uk, checked 25 Oct 2026"},
+    {"id":"scaffold","item":"Scaffold tower hire","unit":"m per week","trade":"Scaffolder","stage":"Preliminaries","low":23.4,"high":23.4,"material":null,"status":"Sourced price","qty":"count","source":"ahctools.co.uk, checked 25 Oct 2026"},
+    {"id":"door_ext","item":"External door, uPVC fitted","unit":"each","trade":"Joiner","stage":"External","low":1045,"high":1045,"material":null,"status":"Sourced price","qty":"count","source":"nu-view.co.uk, checked 25 Oct 2026. From price."},
+    {"id":"kit_mat","item":"Kitchen units and worktops, material","unit":"kitchen","trade":"Joiner","stage":"Units, worktops and appliances","low":3000,"high":4000,"material":null,"status":"PCN benchmark","qty":"count","source":"PCN 2026 benchmark. Not an STP rate. Get a supplier quote."},
+    {"id":"kit_fit","item":"Kitchen fitting","unit":"kitchen","trade":"Joiner","stage":"Units, worktops and appliances","low":1200,"high":1750,"material":null,"status":"PCN benchmark","qty":"count","source":"PCN 2026 benchmark. Not an STP rate."},
+    {"id":"bath_mat","item":"Bathroom suite and wet wall, material","unit":"bathroom","trade":"Plumber","stage":"Plumbed appliances","low":2000,"high":2500,"material":null,"status":"PCN benchmark","qty":"count","source":"PCN 2026 benchmark. Not an STP rate."},
+    {"id":"bath_fit","item":"Bathroom fitting","unit":"bathroom","trade":"Plumber","stage":"Plumbed appliances","low":1000,"high":2000,"material":null,"status":"PCN benchmark","qty":"count","source":"PCN 2026 benchmark. Not an STP rate."},
+    {"id":"strip","item":"Strip out (kitchen, bathroom, floor coverings)","unit":"strip out","trade":"Builder","stage":"Demolitions","low":600,"high":1000,"material":null,"status":"PCN benchmark","qty":"count","source":"PCN 2026 benchmark."},
+    {"id":"disconnect","item":"Disconnects and capping off","unit":"job","trade":"Plumber","stage":"Demolitions","low":200,"high":200,"material":null,"status":"PCN benchmark","qty":"count","source":"PCN 2026 benchmark."},
+    {"id":"rubbish","item":"Rubbish removal","unit":"removal","trade":"Builder","stage":"Preliminaries","low":150,"high":150,"material":null,"status":"PCN benchmark","qty":"count","source":"PCN 2026 benchmark. About 3 per full renovation."},
+    {"id":"damp_rot","item":"Damp and rot: specialist survey and works","unit":"job","trade":"Specialist","stage":"Specialist repairs","low":null,"high":null,"material":null,"status":"Quote required","qty":"count","source":"Added 8 Dec 2026 for Home Report import. No STP rate: get a specialist quote."},
+    {"id":"windows","item":"Window, replace or repair","unit":"window","trade":"Joiner","stage":"External","low":null,"high":null,"material":null,"status":"Quote required","qty":"count","source":"Added 8 Dec 2026 for Home Report import. No STP rate."},
+    {"id":"heating","item":"Heating system, new (boiler and pipework)","unit":"system","trade":"Heating engineer","stage":"Heating and cooling","low":null,"high":null,"material":null,"status":"Quote required","qty":"count","source":"Added 8 Dec 2026 for Home Report import. No STP rate. Radiators are separate lines."},
+    {"id":"ceiling_strip","item":"Ceiling tiles off and textured coating asbestos test","unit":"job","trade":"Specialist","stage":"Specialist repairs","low":null,"high":null,"material":null,"status":"Quote required","qty":"count","source":"Added 8 Dec 2026 for Home Report import. No STP rate."},
+    {"id":"common_share","item":"Common repairs, our share","unit":"share","trade":"Factor or builder","stage":"External","low":null,"high":null,"material":null,"status":"Quote required","qty":"count","source":"Added 8 Dec 2026 for Home Report import. Shared with other owners; ask the factor."},
+    {"id":"rad_panel","item":"Radiator panel, supply only","unit":"each","trade":"Plumber","stage":"Heating and cooling","low":null,"high":null,"material":null,"status":"Quote required","qty":"count","source":"No Scottish price established."},
+    {"id":"skirt_fit","item":"Skirting, fit only","unit":"4.2 m length","trade":"Joiner","stage":"Fixtures and fittings","low":null,"high":null,"material":null,"status":"Quote required","qty":"perimeter42","source":"No Scottish fit-only rate established."}
+  ],
+  "stage_order": ["Preliminaries","Demolitions","Heating and cooling","Plumbed appliances","Wired appliances","Wall preparation and finishes","Floor preparation and finishes","Units, worktops and appliances","Fixtures and fittings","Decoration","External"]
+};
+const STORE_KEY = "stp-site-costing-v0";
+const STORE2 = "stp-site-costing-v1";
+const RATE = {}; RATES.rates.forEach(r => { RATE[r.id] = r; });
+const STAGES = RATES.stage_order.slice();
+RATES.rates.forEach(r => { if (STAGES.indexOf(r.stage) < 0) STAGES.push(r.stage); });
+const SPEC_KEY = { Basic: "low", Standard: "mid", High: "high" };
+const MARKUP = { low: 10, mid: 12.5, high: 15 };
+const TABS = [["house","House"],["plan","Floor plan"],["rooms","Rooms"],["items","Items"],["totals","Totals"],["schedule","Schedule"],["out","Out"]];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+let S = null;
+const UI = { tab: "house", confirm: null, storeMsg: "", msgs: {}, flashPin: null };
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function gbp(x){ if (x == null || !isFinite(x)) return "GAP"; const n = Math.round(x); return (n < 0 ? "-£" : "£") + Math.abs(n).toLocaleString("en-GB"); }
+function n2(x, dp){ if (x == null || !isFinite(x)) return "GAP"; return Number(x).toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: dp == null ? 2 : dp }); }
+function numOrNull(v){ if (v === "" || v == null) return null; const n = parseFloat(String(v).replace(/[£,\s]/g, "")); return isFinite(n) ? n : null; }
+function stamp(d){ d = new Date(d); const p = x => String(x).padStart(2, "0"); return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+function nid(){ S.nextId = (S.nextId || 1) + 1; return "x" + S.nextId; }
+function roomById(id){ return S.rooms.find(r => r.id === id) || null; }
+function roomName(id){ if (id === "whole") return "Whole house"; const r = roomById(id); return r ? (r.name || "Unnamed room") : "Room removed"; }
+function statusClass(st){ return st === "Quote required" ? "s-gap" : st === "PCN benchmark" ? "s-pcn" : st === "Sourced" ? "s-src" : "s-stp"; }
+function rateStatus(r){ if (!r || r.low == null || r.high == null) return "Quote required"; if (r.status === "PCN benchmark") return "PCN benchmark"; if (/^Sourced/.test(r.status)) return "Sourced"; if (r.status === "Quote required") return "Quote required"; return "STP rate"; }
+function chip(st){ return '<span class="chip ' + statusClass(st) + '">' + esc(st) + '</span>'; }
+
+/* ---------- state ---------- */
+function blankState(){
+  return { v: 1, example: false, jobId: newJobId(), updated: 0,
+    house: { address: "", key: "", link: "", asking: null, type: "Modern", height: RATES.heights.modern, spec: "Standard", contingency: RATES.contingency_pct },
+    plan: null, pins: [], rooms: [], items: [],
+    lock: { locked: false, version: 1, at: null, history: [] }, nextId: 1 };
+}
+function addItem(room, rate, opts){
+  const r = RATE[rate]; opts = opts || {};
+  const it = { id: nid(), room: room, rate: rate, mode: (r && r.qty === "count") ? "manual" : "auto", qty: opts.qty != null ? opts.qty : (r && r.qty === "count" ? 1 : null), note: opts.note || "", buyer: opts.buyer || "STP", pins: opts.pins || "" };
+  S.items.push(it); return it;
+}
+function quickAdd(roomId, floorRate){
+  ["plaster", floorRate || "floor", "skirting", "paint_mat", "paint_lab", "light"].forEach(id => addItem(roomId, id, id === "light" ? { qty: 1 } : {}));
+}
+function exampleState(){
+  S = blankState(); S.example = true;
+  S.house.address = "Dalmilling Rd, Ayr KA8 0PG"; S.house.key = "EXAMPLE"; S.house.type = "Modern"; S.house.height = 2.4;
+  const rs = [["GF Kitchen","GF",5.1,1.9],["GF Lounge","GF",4,3.6],["GF Hall","GF",1.1,3.6],["FF Bedroom 2","FF",3.7,2.6],["FF Bedroom 1","FF",4,3],["FF Hall incl. stairs","FF",2,2.1],["FF Bathroom 1","FF",2,1.6]];
+  rs.forEach(a => S.rooms.push({ id: nid(), name: a[0], level: a[1], w: a[2], d: a[3], h: 2.4, scope: "Refurbish" }));
+  [["cu",1],["alarms",1],["disconnect",1],["strip",2],["rubbish",3]].forEach(a => addItem("whole", a[0], { qty: a[1] }));
+  S.rooms.forEach(r => quickAdd(r.id, /Bathroom/.test(r.name) ? "tile" : "floor"));
+  const k = S.rooms[0].id, lo = S.rooms[1].id, b = S.rooms[6].id;
+  addItem(k, "kit_mat", { qty: 1 }); addItem(k, "kit_fit", { qty: 1 });
+  addItem(b, "bath_mat", { qty: 1 }); addItem(b, "bath_fit", { qty: 1 });
+  addItem(lo, "socket_new", { qty: 3 });
+  return S;
+}
+let storeOK = true;
+const JOBS = { current: null, jobs: {}, deleted: {} };
+function newJobId(){ return "j" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function jobLabel(j){ return (j.house && j.house.address) || (j.example ? "Example: Dalmilling" : "No address yet"); }
+function writeLocal(){
+  try {
+    localStorage.setItem(STORE2, JSON.stringify(JOBS)); UI.storeMsg = ""; storeOK = true;
+  } catch (e) {
+    const quota = e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014 || /quota/i.test(String(e.message)));
+    if (quota){
+      try {
+        const lite = { current: JOBS.current, deleted: JOBS.deleted, jobs: {} };
+        Object.keys(JOBS.jobs).forEach(id => { lite.jobs[id] = stripImages(JOBS.jobs[id]); });
+        localStorage.setItem(STORE2, JSON.stringify(lite)); storeOK = true;
+        UI.storeMsg = "This device is full: jobs kept, but plans and photos are not kept on it. Save the Job file (Out tab) to keep them";
+        return;
+      } catch (e2) { /* fall through */ }
+    }
+    storeOK = false;
+    UI.storeMsg = "This device is not keeping a copy of this job; save the Job file (Out tab) before you leave";
+  }
+}
+function save(){
+  S.updated = Date.now();
+  JOBS.jobs[S.jobId] = S; JOBS.current = S.jobId;
+  writeLocal();
+  cloudQueue();
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE2);
+    if (raw){ const o = JSON.parse(raw); if (o && o.jobs){ Object.keys(o.jobs).forEach(id => { const j = o.jobs[id]; if (j && Array.isArray(j.rooms) && Array.isArray(j.items)){ const n = normalise(j); JOBS.jobs[n.jobId] = n; } }); JOBS.current = o.current; JOBS.deleted = o.deleted || {}; } }
+    if (!localStorage.getItem(STORE_KEY + "-migrated")){
+      const old = localStorage.getItem(STORE_KEY);
+      if (old){ const j = JSON.parse(old); if (j && Array.isArray(j.rooms) && Array.isArray(j.items)){ j.jobId = j.jobId || "jv0"; if (!JOBS.jobs[j.jobId] && !JOBS.deleted[j.jobId]){ const n = normalise(j); JOBS.jobs[n.jobId] = n; if (!JOBS.current) JOBS.current = n.jobId; } } }
+    }
+  } catch (e) { /* storage blocked: run in memory */ }
+  const ids = Object.keys(JOBS.jobs);
+  if (!ids.length) return null;
+  return JOBS.jobs[JOBS.current] || JOBS.jobs[ids[0]];
+}
+function switchJob(id){
+  if (!JOBS.jobs[id]) return;
+  S = JOBS.jobs[id]; JOBS.current = id; writeLocal(); UI.tab = "house"; UI.confirm = null; render(); window.scrollTo(0, 0);
+}
+function addAsNewJob(o){
+  const n = normalise(o); n.jobId = newJobId(); n.example = false;
+  S = n; UI.tab = "house"; UI.confirm = null; save(); render();
+}
+
+/* ---------- account save (db) ---------- */
+const CLOUD = { db: null, uid: null, state: "checking", busy: false, pending: false, timer: null, sent: {}, ready: false, at: null };
+function stripImages(j){ const c = JSON.parse(JSON.stringify(j)); c.plan = null; c.pins = (c.pins || []).map(p => Object.assign({}, p, { photo: null })); return c; }
+function cloudCol(){ return CLOUD.db.collection("data/users/" + CLOUD.uid); }
+function cloudQueue(){ if (!CLOUD.db || !CLOUD.ready) return; clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(cloudFlush, 2000); }
+async function cloudFlush(){
+  if (!CLOUD.db || !CLOUD.ready) return;
+  if (CLOUD.busy){ CLOUD.pending = true; return; }
+  CLOUD.busy = true; CLOUD.state = "saving"; renderCloud();
+  let failed = null, big = 0;
+  for (const id of Object.keys(JOBS.deleted)){
+    const ts = JOBS.deleted[id], mark = "d" + ts;
+    if (CLOUD.sent[id] === mark) continue;
+    try { await cloudCol().doc(id).set({ deleted: true, updated: ts }); CLOUD.sent[id] = mark; }
+    catch (e) { failed = e && e.code; break; }
+  }
+  if (!failed) for (const id of Object.keys(JOBS.jobs)){
+    const j = JOBS.jobs[id]; if (!j || j.example || JOBS.deleted[id]) continue;
+    const u = j.updated;
+    if (CLOUD.sent[id] === u) continue;
+    const body = JSON.stringify(stripImages(j));
+    if (body.length > 240000){ big++; continue; }
+    try { await cloudCol().doc(id).set({ updated: u, label: jobLabel(j), job: body }); CLOUD.sent[id] = u; }
+    catch (e) { failed = e && e.code; break; }
+  }
+  CLOUD.busy = false;
+  CLOUD.state = failed ? (failed === "quota_exceeded" ? "full" : "error") : big ? "toobig" : "saved";
+  if (!failed) CLOUD.at = Date.now();
+  renderCloud();
+  if (CLOUD.pending){ CLOUD.pending = false; cloudQueue(); }
+}
+async function cloudStart(){
+  try {
+    if (typeof claude === "undefined" || !claude.use){ CLOUD.state = "off"; renderCloud(); return; }
+    const db = await claude.use("db"); const user = await claude.use("user");
+    const uid = user ? await user.id() : null;
+    if (!db || !uid){ CLOUD.state = "off"; renderCloud(); return; }
+    CLOUD.db = db; CLOUD.uid = uid;
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && CLOUD.db && !CLOUD.ready) cloudSync(); });
+    await cloudSync();
+  } catch (e) { CLOUD.state = "error"; renderCloud(); }
+}
+async function cloudSync(){
+  if (CLOUD.syncing) return; CLOUD.syncing = true;
+  try {
+    const timer = setTimeout(() => { if (!CLOUD.ready){ CLOUD.state = "slow"; renderCloud(); } }, 10000);
+    const snap = await cloudCol().get();
+    clearTimeout(timer);
+    let changed = false, current = false;
+    snap.docs.forEach(d => {
+      const v = d.data(); if (!v) return;
+      const local = JOBS.jobs[d.id];
+      if (v.deleted){
+        if (!JOBS.deleted[d.id] || JOBS.deleted[d.id] < (v.updated || 0)) JOBS.deleted[d.id] = v.updated || 0;
+        if (local && (local.updated || 0) <= (v.updated || 0)){ delete JOBS.jobs[d.id]; changed = true; if (S.jobId === d.id) current = true; }
+        CLOUD.sent[d.id] = "d" + (v.updated || 0);
+        return;
+      }
+      if (typeof v.job !== "string") return;
+      if (JOBS.deleted[d.id] && JOBS.deleted[d.id] >= (v.updated || 0)) return;
+      let j; try { j = normalise(JSON.parse(v.job)); } catch (e) { return; }
+      j.jobId = d.id; j.updated = v.updated || 0;
+      if (!local){ JOBS.jobs[d.id] = j; changed = true; }
+      else if (j.updated > (local.updated || 0)){
+        j.plan = local.plan;
+        j.pins.forEach(p => { const lp = (local.pins || []).find(x => x.n === p.n); if (lp) p.photo = lp.photo; });
+        JOBS.jobs[d.id] = j; if (S.jobId === d.id){ S = j; current = true; } changed = true;
+      }
+      CLOUD.sent[d.id] = v.updated || 0;
+    });
+    if (current && !JOBS.jobs[S.jobId]){ const rest = Object.keys(JOBS.jobs); S = rest.length ? JOBS.jobs[rest[0]] : blankState(); JOBS.jobs[S.jobId] = S; JOBS.current = S.jobId; }
+    if (changed) writeLocal();
+    CLOUD.ready = !snap.metadata || !snap.metadata.fromCache;
+    CLOUD.state = CLOUD.ready ? "saved" : "slow"; if (CLOUD.ready) CLOUD.at = Date.now();
+    if (changed) render();
+    renderCloud();
+    if (CLOUD.ready) cloudQueue();
+  } catch (e) { CLOUD.state = "error"; renderCloud(); }
+  CLOUD.syncing = false;
+}
+function renderCloud(){
+  const el = document.getElementById("cloudStatus"); if (!el) return;
+  const t = {
+    checking: "Checking account save…",
+    slow: "Account not reached yet: jobs are on this device only",
+    saving: "Saving to your Claude account…",
+    saved: "Saved to your Claude account" + (CLOUD.at ? " " + stamp(CLOUD.at).slice(-5) : "") + " (plan and photos stay on this device)",
+    off: "Only on this device: save the Job file (Out tab)",
+    error: "Account save failed: save the Job file (Out tab)",
+    full: "Account storage full: save the Job file (Out tab)",
+    toobig: "A job is too big for account save: save its Job file (Out tab)"
+  }[CLOUD.state] || "";
+  el.textContent = t;
+  el.className = "small " + (["off", "error", "full", "toobig", "slow"].indexOf(CLOUD.state) >= 0 ? "gaptxt" : "muted");
+}
+async function cloudDelete(id){ try { if (CLOUD.db) await cloudCol().doc(id).delete(); } catch (e) { /* stays in account; device copy gone */ } }
+function jobsCard(){
+  const ids = Object.keys(JOBS.jobs).sort((a, b) => (JOBS.jobs[b].updated || 0) - (JOBS.jobs[a].updated || 0));
+  const opts = ids.map(id => '<option value="' + esc(id) + '"' + (id === S.jobId ? " selected" : "") + ">" + esc(jobLabel(JOBS.jobs[id])) + (JOBS.jobs[id].updated ? " (" + esc(stamp(JOBS.jobs[id].updated)) + ")" : "") + "</option>").join("");
+  const del = UI.confirm === "delJob" ? '<span class="confirm"><span>Delete this job from this device and your account?</span><button class="btn warn" data-act="delJobYes" data-keep>Yes</button><button class="btn" data-act="cancel" data-keep>Cancel</button></span>' : '<button class="btn warn" data-act="delJobAsk" data-keep>Delete job</button>';
+  return '<div class="card"><h2>Jobs</h2><div class="row"><label class="f" style="flex:1 1 240px">Open job<select id="jobPick" data-keep>' + opts + '</select></label><button class="btn pri" data-act="newJob" data-keep>New job</button>' + del + msg("jobs") + '</div><p class="small muted">' + ids.length + (ids.length === 1 ? " job" : " jobs") + ". New and imported jobs are added to this list; they never replace the job on screen.</p></div>";
+}
+function normalise(o){
+  const b = blankState();
+  o.house = Object.assign(b.house, o.house || {});
+  o.lock = Object.assign(b.lock, o.lock || {});
+  o.pins = Array.isArray(o.pins) ? o.pins : [];
+  o.nextId = o.nextId || 1000;
+  o.jobId = o.jobId || newJobId();
+  o.updated = o.updated || 0;
+  return o;
+}
+
+/* ---------- maths ---------- */
+function effH(r){ return r.h != null ? r.h : S.house.height; }
+function geo(r){
+  const g = { floor: null, perim: null, wall: null, plaster: null, skirt: null, h: effH(r), sizeGap: r.w == null || r.d == null, hGap: effH(r) == null };
+  if (!g.sizeGap){
+    g.floor = r.w * r.d; g.perim = 2 * (r.w + r.d);
+    g.skirt = Math.ceil(Math.round(g.perim / 4.2 * 1e6) / 1e6);
+    if (!g.hGap){ g.wall = g.perim * g.h; g.plaster = g.wall + g.floor; }
+  }
+  return g;
+}
+function qtyOf(it){
+  const r = RATE[it.rate]; if (!r) return { q: null, why: "unknown rate" };
+  if (it.mode === "manual" || r.qty === "count") return it.qty == null ? { q: null, why: "type a quantity" } : { q: it.qty, why: "" };
+  if (r.qty === "room") return { q: 1, why: "" };
+  if (it.room === "whole") return { q: null, why: "whole house: type a quantity" };
+  const rm = roomById(it.room); if (!rm) return { q: null, why: "room removed" };
+  const g = geo(rm);
+  if (g.sizeGap) return { q: null, why: "room size missing" };
+  if (r.qty === "floor") return { q: g.floor, why: "" };
+  if (r.qty === "perimeter42") return { q: g.skirt, why: "" };
+  if (r.qty === "plaster") return g.hGap ? { q: null, why: "ceiling height missing" } : { q: g.plaster, why: "" };
+  return { q: null, why: "unknown qty rule" };
+}
+function lineCalc(it){
+  const r = RATE[it.rate]; const qo = qtyOf(it);
+  const st = rateStatus(r);
+  const out = { it: it, r: r, q: qo.q, qWhy: qo.why, status: st, rateGap: !r || r.low == null || r.high == null, low: null, mid: null, high: null, unit: { low: null, mid: null, high: null }, markup: { low: 0, mid: 0, high: 0 }, noSplit: false };
+  out.qGap = qo.q == null;
+  out.gap = out.rateGap || out.qGap;
+  if (r && !out.rateGap){ out.unit.low = r.low; out.unit.high = r.high; out.unit.mid = (r.low + r.high) / 2; }
+  if (it.buyer === "Contractor" && r && r.material == null) out.noSplit = true;
+  if (!out.gap){
+    ["low","mid","high"].forEach(k => {
+      const mk = (it.buyer === "Contractor" && r.material != null) ? r.material * qo.q * MARKUP[k] / 100 : 0;
+      out.markup[k] = mk; out[k] = out.unit[k] * qo.q + mk;
+    });
+  }
+  return out;
+}
+function calcAll(){
+  const lines = S.items.map(lineCalc);
+  const sel = SPEC_KEY[S.house.spec] || "mid";
+  const T = { lines: lines, sel: sel, works: { low: 0, mid: 0, high: 0 }, unpriced: 0, rateGaps: 0, qtyGaps: 0, bench: { low: 0, mid: 0, high: 0, n: 0 }, byRoom: {}, byTrade: {}, byStage: {} };
+  lines.forEach(L => {
+    if (L.gap){ T.unpriced++; if (L.rateGap) T.rateGaps++; else T.qtyGaps++; }
+    if (L.status === "PCN benchmark") T.bench.n++;
+    const keys = [["byRoom", roomName(L.it.room)], ["byTrade", L.r ? L.r.trade : "Unknown"], ["byStage", L.r ? L.r.stage : "Unknown"]];
+    keys.forEach(kv => { const b = T[kv[0]]; if (!b[kv[1]]) b[kv[1]] = { low: 0, mid: 0, high: 0, n: 0, gaps: 0 }; b[kv[1]].n++; if (L.gap) b[kv[1]].gaps++; });
+    if (!L.gap){
+      ["low","mid","high"].forEach(k => {
+        T.works[k] += L[k];
+        if (L.status === "PCN benchmark") T.bench[k] += L[k];
+        keys.forEach(kv => { T[kv[0]][kv[1]][k] += L[k]; });
+      });
+    }
+  });
+  const c = (S.house.contingency == null ? 0 : S.house.contingency) / 100;
+  T.cont = c * 100;
+  T.total = { low: T.works.low * (1 + c), mid: T.works.mid * (1 + c), high: T.works.high * (1 + c) };
+  let fa = 0, missing = [];
+  S.rooms.forEach(r => { const g = geo(r); if (g.sizeGap) missing.push(r.name || "Unnamed room"); else fa += g.floor; });
+  T.floorArea = fa; T.missingRooms = missing;
+  T.perM2 = fa > 0 ? T.total[sel] / fa : null;
+  T.tenementGap = S.house.type === "Tenement" && S.house.height == null;
+  T.heightGapRooms = S.rooms.filter(r => effH(r) == null).map(r => r.name || "Unnamed room");
+  return T;
+}
+
+/* ---------- render ---------- */
+function rateOptions(sel){
+  let h = "";
+  STAGES.forEach(st => {
+    const rs = RATES.rates.filter(r => r.stage === st); if (!rs.length) return;
+    h += '<optgroup label="' + esc(st) + '">' + rs.map(r => '<option value="' + r.id + '"' + (r.id === sel ? " selected" : "") + ">" + esc(r.item) + (r.low == null ? " (quote required)" : "") + "</option>").join("") + "</optgroup>";
+  });
+  return h;
+}
+function roomOptions(sel, withWhole){
+  let h = withWhole ? '<option value="whole"' + (sel === "whole" ? " selected" : "") + ">Whole house</option>" : '<option value="">No room</option>';
+  S.rooms.forEach(r => { h += '<option value="' + r.id + '"' + (r.id === sel ? " selected" : "") + ">" + esc(r.name || "Unnamed room") + "</option>"; });
+  return h;
+}
+function fld(label, inner, cls){ return '<label class="f' + (cls ? " " + cls : "") + '">' + esc(label) + inner + "</label>"; }
+function inp(id, path, val, type, extra){
+  type = type || "text";
+  const v = val == null ? "" : val;
+  return '<input id="' + id + '" data-path="' + path + '" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' value="' + esc(v) + '"' + (extra || "") + ">";
+}
+function sel(id, path, val, opts){ return '<select id="' + id + '" data-path="' + path + '">' + opts.map(o => { const v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (String(v) === String(val) ? " selected" : "") + ">" + esc(l) + "</option>"; }).join("") + "</select>"; }
+function msg(key){ const m = UI.msgs[key]; return m ? '<span class="msg' + (m.bad ? " bad" : "") + '">' + esc(m.t) + "</span>" : ""; }
+
+function renderHeader(T){
+  document.getElementById("hdrAddr").textContent = S.house.address || "No address yet";
+  const L = document.getElementById("hdrLock");
+  if (S.lock.locked){ L.className = "badge b-lock"; L.textContent = "LOCKED v" + S.lock.version; }
+  else { L.className = "badge b-draft"; L.textContent = "DRAFT v" + S.lock.version; }
+  document.getElementById("hdrSpec").textContent = S.house.spec + " incl " + n2(T.cont, 1) + "% contingency";
+  document.getElementById("hdrTotal").textContent = gbp(T.total[T.sel]) + (T.unpriced ? " +" + T.unpriced + " GAP" : "");
+  let b = "";
+  if (S.example) b += '<div class="banner"><span><strong>EXAMPLE: Dalmilling Rd, Ayr KA8 0PG (sizes from the Room Pricing Calculator example). Not a real job.</strong></span>' + newHouseCtl() + "</div>";
+  if (S.lock.locked) b += '<div class="banner lockb"><span><strong>LOCKED v' + S.lock.version + ", " + esc(stamp(S.lock.at)) + "</strong>. Edits are off. Unlock on the Schedule tab to change anything.</span></div>";
+  if (UI.storeMsg) b += '<div class="banner err"><span><strong>' + esc(UI.storeMsg) + "</strong> (Out tab).</span></div>";
+  document.getElementById("banners").innerHTML = b;
+  const tabsEl = document.getElementById("tabs");
+  if (!tabsEl.children.length) tabsEl.innerHTML = TABS.map(t => '<button role="tab" data-tab="' + t[0] + '">' + t[1] + "</button>").join("");
+  Array.prototype.forEach.call(tabsEl.children, bt => bt.setAttribute("aria-selected", String(bt.dataset.tab === UI.tab)));
+}
+function newHouseCtl(){
+  return '<button class="btn" data-act="newJob" data-keep>Start a new job</button>';
+}
+
+function vHouse(T){
+  const h = S.house;
+  const tGap = h.height == null;
+  const hr = h.hr;
+  const hrCard = hr ? '<div class="card"><h2>Home Report</h2><div class="grid">' +
+    '<div><span class="small muted">Valuation</span><div class="num" style="font-size:20px;font-weight:600">' + gbp(hr.value) + '</div></div>' +
+    '<div><span class="small muted">Floor area</span><div class="num" style="font-size:20px;font-weight:600">' + (hr.gia == null ? "GAP" : n2(hr.gia, 1) + " m²") + '</div></div>' +
+    '<div><span class="small muted">Built / EPC</span><div>' + esc(hr.built || "") + (hr.epc ? ", EPC " + esc(hr.epc) : "") + '</div></div></div>' +
+    '<p class="small">' + esc(hr.source || "") + (hr.floor ? ". " + esc(hr.floor) : "") + '</p>' +
+    (hr.cat3 && hr.cat3.length ? '<p><span class="chip s-gap">Cat 3</span> ' + esc(hr.cat3.join(", ")) + '</p>' : "") +
+    (hr.cat2 && hr.cat2.length ? '<p><span class="chip s-pcn">Cat 2</span> ' + esc(hr.cat2.join(", ")) + '</p>' : "") +
+    (hr.notes ? '<p class="small gaptxt">' + esc(hr.notes) + '</p>' : "") + '</div>' : "";
+  return jobsCard() + hrCard + '<div class="card"><h2>Paste from Brain</h2><p class="small muted">One line: key | address | asking | link</p>' +
+    '<textarea id="brainPaste" placeholder="rightmove:94153887 | 12 Example St, Glasgow G1 1AA | 125000 | https://..."></textarea>' +
+    '<div class="row" style="margin-top:8px"><button class="btn pri ed" data-act="parseBrain">Fill from paste</button>' + msg("brain") + "</div></div>" +
+    '<div class="card"><h2>House</h2><div class="grid">' +
+    fld("Address", inp("hAddress", "house.address", h.address)) +
+    fld("Brain key", inp("hKey", "house.key", h.key, "text", ' placeholder="rightmove:94153887" autocapitalize="off"')) +
+    fld("Listing link", inp("hLink", "house.link", h.link, "url", ' autocapitalize="off"')) +
+    fld("Asking price £", inp("hAsking", "house.asking", h.asking, "number")) +
+    fld("Property type", sel("hType", "house.type", h.type, ["Modern","Tenement","Other"])) +
+    fld("Default ceiling height m" + (tGap ? " (GAP)" : ""), inp("hHeight", "house.height", h.height, "number", tGap ? ' class="isgap" placeholder="GAP: type height"' : "")) +
+    fld("Spec level", sel("hSpec", "house.spec", h.spec, [["Basic","Basic (low rates, 10% markup)"],["Standard","Standard (mid rates, 12.5% markup)"],["High","High (high rates, 15% markup)"]])) +
+    fld("Contingency %", inp("hCont", "house.contingency", h.contingency, "number")) +
+    "</div>" + (h.link ? '<p class="small"><a href="' + esc(h.link) + '" target="_blank" rel="noopener">Open listing</a></p>' : "") +
+    (h.type === "Tenement" && tGap ? '<p class="gaptxt small">Tenement ceiling height is a GAP. Plaster lines show GAP until you type it.</p>' : "") +
+    '<p class="small muted">Markup applies to the material part of Contractor-bought lines only. STP-bought lines carry no markup.</p></div>';
+}
+
+function vPlan(){
+  let h = '<div class="card"><div class="roomhead"><h2 style="margin:0">Floor plan</h2><div class="row">' +
+    '<span class="filebtn ed-wrap' + (S.plan ? "" : " pri") + '">' + (S.plan ? "Replace plan" : "Upload plan") + '<input id="planFile" type="file" accept="image/*" class="ed"></span>' +
+    (S.plan ? '<button class="btn ed" data-act="planClear">Remove plan</button>' : "") + "</div></div>";
+  if (!S.plan){
+    h += '<div class="placeholder"><strong>Upload the listing floor plan</strong><span>Then tap the plan to drop a numbered pin for each issue.</span>' +
+      '<span class="filebtn pri">Choose image<input id="planFile2" type="file" accept="image/*" class="ed"></span></div>';
+  } else {
+    h += '<p class="small muted">Tap the plan to drop a pin.' + (S.lock.locked ? " Locked: pins are fixed." : "") + '</p><div class="planbox" id="planbox"><img id="planImg" alt="Floor plan" src="' + S.plan + '">' +
+      S.pins.map(p => '<button class="pin' + (UI.flashPin === p.n ? " flash" : "") + '" data-pinjump="' + p.n + '" data-keep style="left:' + p.x + "%;top:" + p.y + '%">' + p.n + "</button>").join("") + "</div>";
+  }
+  h += "</div>";
+  if (S.pins.length){
+    h += '<h3>Pins</h3>';
+    S.pins.forEach((p, i) => {
+      h += '<div class="card" id="pincard' + p.n + '"><div class="roomhead"><span class="t">Pin ' + p.n + '</span><div class="row">' +
+        '<button class="btn ed" data-act="pinItem" data-i="' + i + '">Add item line</button><button class="btn warn ed" data-act="pinDel" data-i="' + i + '">Delete pin</button></div></div><div class="grid">' +
+        fld("Room", '<select id="pinRoom' + p.n + '" data-path="pins.' + i + '.room">' + roomOptions(p.room, false) + "</select>") +
+        fld("Note", inp("pinNote" + p.n, "pins." + i + ".note", p.note)) +
+        '<div class="f"><span class="small muted">Photo</span><div class="row">' + (p.photo ? '<img class="thumb" alt="Pin ' + p.n + ' photo" src="' + p.photo + '">' : "") +
+        '<span class="filebtn">' + (p.photo ? "Replace photo" : "Add photo") + '<input id="pinPhoto' + p.n + '" type="file" accept="image/*" capture="environment" data-pinphoto="' + i + '" class="ed"></span>' +
+        (p.photo ? '<button class="btn ed" data-act="pinPhotoDel" data-i="' + i + '">Remove</button>' : "") + "</div></div></div>";
+      const used = S.items.filter(it => pinList(it.pins).indexOf(p.n) >= 0).map(it => (RATE[it.rate] || {}).item);
+      h += '<p class="small muted">Lines: ' + (used.length ? esc(used.join("; ")) : "none yet") + "</p></div>";
+    });
+  }
+  return h;
+}
+function pinList(s){ return String(s || "").split(/[^0-9]+/).filter(Boolean).map(Number); }
+
+function vRooms(){
+  let h = '<div class="row" style="margin-bottom:12px"><button class="btn pri ed" data-act="roomAdd">Add room</button><button class="btn ed" data-act="roomStd">Add standard rooms</button><button class="btn ed" data-act="quickAll">Quick add all refurbished rooms</button>' + msg("rooms") + "</div>";
+  if (!S.rooms.length) h += '<div class="card muted">No rooms yet. Add standard rooms, then type sizes from the floor plan.</div>';
+  S.rooms.forEach((r, i) => {
+    const g = geo(r);
+    const sg = g.sizeGap, hg = g.hGap;
+    h += '<div class="card" id="room_' + r.id + '"><div class="roomhead"><span class="t">' + esc(r.name || "Unnamed room") + (r.scope === "Leave" ? ' <span class="chip s-stp">Leave</span>' : "") + "</span>" +
+      '<div class="row"><button class="btn ed" data-act="quickRoom" data-id="' + r.id + '">Quick add for room</button><button class="btn warn ed" data-act="roomDel" data-i="' + i + '">Delete</button></div></div>' +
+      '<div class="grid g3">' +
+      fld("Name", inp("rName_" + r.id, "rooms." + i + ".name", r.name)) +
+      fld("Floor level", inp("rLevel_" + r.id, "rooms." + i + ".level", r.level, "text", ' placeholder="GF"')) +
+      fld("Width m", inp("rW_" + r.id, "rooms." + i + ".w", r.w, "number", r.w == null ? ' class="isgap" placeholder="GAP"' : "")) +
+      fld("Depth m", inp("rD_" + r.id, "rooms." + i + ".d", r.d, "number", r.d == null ? ' class="isgap" placeholder="GAP"' : "")) +
+      fld("Height m", inp("rH_" + r.id, "rooms." + i + ".h", r.h, "number", ' placeholder="' + (S.house.height == null ? "GAP" : "house " + S.house.height) + '"' + (hg ? ' class="isgap"' : ""))) +
+      fld("Scope", sel("rScope_" + r.id, "rooms." + i + ".scope", r.scope, ["Refurbish","Leave"])) +
+      "</div><div class=\"geo\">" +
+      gcell("Floor m²", sg ? null : g.floor) + gcell("Ceiling m²", sg ? null : g.floor) + gcell("Perimeter m", sg ? null : g.perim) +
+      gcell("Wall m²", g.wall) + gcell("Plaster m²", g.plaster) + gcell("Skirting lengths", sg ? null : g.skirt, 0) +
+      "</div></div>";
+  });
+  return h;
+}
+function gcell(l, v, dp){ return "<div>" + esc(l) + (v == null ? '<b class="gaptxt">GAP</b>' : "<b>" + n2(v, dp == null ? 2 : dp) + "</b>") + "</div>"; }
+
+function vItems(T){
+  let h = '<div class="card"><div class="row"><label class="f" style="flex:1 1 200px">Room<select id="addRoom">' + roomOptions(UI.addRoom || "whole", true) + "</select></label>" +
+    '<button class="btn pri ed" data-act="itemAdd">Add line</button><button class="btn ed" data-act="quickSel">Quick add for room</button>' + msg("items") + "</div>" +
+    '<p class="small muted">Quick add: plaster, floor, skirting, paint materials, paint labour, light. Auto quantities come from the room sizes.</p></div>';
+  const order = ["whole"].concat(S.rooms.map(r => r.id));
+  const groups = {};
+  T.lines.forEach((L, idx) => { const k = order.indexOf(L.it.room) >= 0 ? L.it.room : "_other"; (groups[k] = groups[k] || []).push([L, idx]); });
+  order.concat(["_other"]).forEach(k => {
+    if (!groups[k]) return;
+    const rm = roomById(k);
+    h += '<div class="grp">' + esc(k === "_other" ? "Room removed" : roomName(k)) + (rm && rm.scope === "Leave" ? ' <span class="chip s-stp">Room set to Leave</span>' : "") + "</div>";
+    groups[k].forEach(pair => { h += itemCard(pair[0], pair[1], T.sel); });
+  });
+  if (!S.items.length) h += '<div class="card muted">No lines yet.</div>';
+  return h;
+}
+function itemCard(L, i, selk){
+  const it = L.it, r = L.r || {};
+  const isCount = r.qty === "count";
+  let qtyHtml;
+  if (isCount || it.mode === "manual"){
+    qtyHtml = fld("Qty (" + (r.unit || "") + ")", inp("iQty_" + it.id, "items." + i + ".qty", it.qty, "number", it.qty == null ? ' class="isgap" placeholder="GAP"' : ""));
+  } else {
+    qtyHtml = '<div class="f"><span class="small muted" style="font-weight:500">Qty auto (' + esc(r.unit || "") + ')</span><div class="qtyshow">' + (L.q == null ? '<span class="gaptxt">GAP: ' + esc(L.qWhy) + "</span>" : n2(L.q)) + "</div></div>";
+  }
+  const modeHtml = isCount ? '<div class="f"><span class="small muted">Qty mode</span><div class="qtyshow small">Count</div></div>' :
+    fld("Qty mode", sel("iMode_" + it.id, "items." + i + ".mode", it.mode, [["auto","Auto from room"],["manual","Manual"]]));
+  const unitTxt = L.rateGap ? '<span class="gaptxt">Quote required</span>' : '<span class="num">' + gbp(L.unit[selk]) + "</span> per " + esc(r.unit);
+  return '<div class="card"><div class="item">' +
+    fld("Room", '<select id="iRoom_' + it.id + '" data-path="items.' + i + '.room">' + roomOptions(it.room, true) + "</select>") +
+    fld("Rate item", '<select id="iRate_' + it.id + '" data-path="items.' + i + '.rate">' + rateOptions(it.rate) + "</select>", "wide") +
+    modeHtml + qtyHtml +
+    fld("Materials bought by", sel("iBuy_" + it.id, "items." + i + ".buyer", it.buyer, ["STP","Contractor"])) +
+    fld("Note", inp("iNote_" + it.id, "items." + i + ".note", it.note), "wide") +
+    fld("Pins", inp("iPins_" + it.id, "items." + i + ".pins", it.pins, "text", ' placeholder="e.g. 1, 3" inputmode="numeric"')) +
+    '</div><div class="itemfoot"><div class="row">' + chip(L.status) + ' <span class="small">' + unitTxt + "</span>" +
+    (L.noSplit ? ' <span class="chip s-pcn">no material split</span>' : "") +
+    (L.markup[selk] ? ' <span class="small muted">incl markup ' + gbp(L.markup[selk]) + "</span>" : "") +
+    '</div><div class="row"><span class="num" style="font-weight:600;font-size:17px">' + (L.gap ? '<span class="gaptxt">GAP</span>' : gbp(L[selk])) + "</span>" +
+    (!L.gap ? '<span class="small muted num">' + gbp(L.low) + " to " + gbp(L.high) + "</span>" : "") +
+    '<button class="btn warn ed" data-act="itemDel" data-i="' + i + '">Delete</button></div></div></div>';
+}
+
+function bdTable(title, obj, keys, selk){
+  let rows = "", tl = 0, ts = 0, th = 0;
+  keys.forEach(k => { const b = obj[k]; if (!b) return; tl += b.low; ts += b[selk]; th += b.high;
+    rows += "<tr><td>" + esc(k) + (b.gaps ? ' <span class="chip s-gap">' + b.gaps + " GAP</span>" : "") + '</td><td class="r num">' + gbp(b.low) + '</td><td class="r num"><b>' + gbp(b[selk]) + '</b></td><td class="r num">' + gbp(b.high) + "</td></tr>"; });
+  return "<h3>" + esc(title) + '</h3><div class="tw"><table><thead><tr><th>' + esc(title.replace("By ", "")) + '</th><th class="r">Low</th><th class="r">Selected (' + esc(S.house.spec) + ')</th><th class="r">High</th></tr></thead><tbody>' + rows +
+    '<tr class="tot"><td>Works total</td><td class="r num">' + gbp(tl) + '</td><td class="r num">' + gbp(ts) + '</td><td class="r num">' + gbp(th) + "</td></tr></tbody></table></div>";
+}
+function warnList(T){
+  const w = [];
+  if (T.unpriced) w.push('<li class="gaptxt">' + T.unpriced + " lines unpriced, total understated (" + T.rateGaps + " quote required, " + T.qtyGaps + " missing quantity)</li>");
+  if (T.bench.n) w.push('<li>' + T.bench.n + " PCN benchmark lines, " + gbp(T.bench[T.sel]) + ' at ' + esc(S.house.spec) + ' (' + gbp(T.bench.low) + " to " + gbp(T.bench.high) + ') <span class="chip s-pcn">benchmark, not STP rate</span></li>');
+  if (T.missingRooms.length) w.push('<li class="gaptxt">Rooms with missing sizes: ' + esc(T.missingRooms.join(", ")) + "</li>");
+  if (T.tenementGap) w.push('<li class="gaptxt">Tenement ceiling height missing (House tab)</li>');
+  if (T.heightGapRooms.length) w.push('<li class="gaptxt">Ceiling height missing: ' + esc(T.heightGapRooms.join(", ")) + "</li>");
+  const nosplit = T.lines.filter(L => L.noSplit).length;
+  if (nosplit) w.push("<li>" + nosplit + " Contractor-bought lines have no material split, so no markup added</li>");
+  return w.length ? '<ul class="warn">' + w.join("") + "</ul>" : '<p class="muted">No warnings.</p>';
+}
+function vTotals(T){
+  const k = T.sel;
+  const kp = (lab, key) => '<div class="kpi' + (key === k ? " sel" : "") + '"><div class="l">' + lab + '</div><div class="v">' + gbp(T.works[key]) + '</div><div class="s">Works total</div><div class="s num">' + gbp(T.total[key]) + " incl " + n2(T.cont, 1) + "%</div></div>";
+  let h = '<div class="kpis">' + kp("Low (Basic)", "low") + kp("Mid (Standard)", "mid") + kp("High", "high") +
+    '<div class="kpi sel"><div class="l">Selected: ' + esc(S.house.spec) + '</div><div class="v">' + gbp(T.total[k]) + '</div><div class="s">incl contingency ' + gbp(T.total[k] - T.works[k]) + '</div><div class="s num">' + (T.unpriced ? "£ per m²: GAP (" + T.unpriced + " lines unpriced)" : T.perM2 == null ? "£ per m²: GAP" : gbp(T.perM2) + " per m² over " + n2(T.floorArea, 1) + " m²") + "</div></div></div>" +
+    '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Warnings</h2><label class="f" style="flex:0 0 160px">Contingency %' + inp("tCont", "house.contingency", S.house.contingency, "number") + "</label></div>" + warnList(T) +
+    (T.missingRooms.length ? '<p class="small muted">£ per m² uses only rooms with sizes.</p>' : "") + "</div>";
+  h += bdTable("By stage", T.byStage, STAGES.concat(["Unknown"]), k);
+  h += bdTable("By trade", T.byTrade, Object.keys(T.byTrade).sort(), k);
+  h += bdTable("By room", T.byRoom, ["Whole house"].concat(S.rooms.map(r => r.name || "Unnamed room")).filter((v, i, a) => a.indexOf(v) === i).concat(Object.keys(T.byRoom)).filter((v, i, a) => a.indexOf(v) === i), k);
+  return h;
+}
+
+function schedRows(T){
+  const k = T.sel; const out = [];
+  STAGES.concat(["Unknown"]).forEach(st => {
+    const ls = T.lines.filter(L => (L.r ? L.r.stage : "Unknown") === st); if (!ls.length) return;
+    const trades = []; ls.forEach(L => { const t = L.r ? L.r.trade : "Unknown"; if (trades.indexOf(t) < 0) trades.push(t); }); trades.sort();
+    out.push({ stage: st, sub: ls.reduce((a, L) => a + (L.gap ? 0 : L[k]), 0), gaps: ls.filter(L => L.gap).length, n: ls.length, trades: trades.map(t => ({ trade: t, lines: ls.filter(L => (L.r ? L.r.trade : "Unknown") === t) })) });
+  });
+  return out;
+}
+function vSchedule(T){
+  const k = T.sel;
+  let h = '<div class="card"><div class="roomhead"><div><h2 style="margin:0">Schedule of works</h2><p class="small muted">' + esc(S.house.address || "No address") + ". Spec " + esc(S.house.spec) + ". " +
+    (S.lock.locked ? "LOCKED v" + S.lock.version + ", " + esc(stamp(S.lock.at)) : "Draft v" + S.lock.version + ", not locked") + "</p></div>" +
+    (S.lock.locked ? '<button class="btn" data-act="unlock" data-keep>Unlock (makes v' + (S.lock.version + 1) + ')</button>' :
+      UI.confirm === "lock" ? '<span class="confirm"><span>' + T.unpriced + ' lines unpriced. Lock anyway?</span><button class="btn warn" data-act="lockYes" data-keep>Yes</button><button class="btn" data-act="cancel" data-keep>Cancel</button></span>' :
+      '<button class="btn pri" data-act="lock" data-keep>Lock schedule v' + S.lock.version + "</button>") +
+    "</div>" + (S.lock.history.length ? '<p class="small muted">History: ' + esc(S.lock.history.map(x => "v" + x.v + " locked " + stamp(x.at)).join("; ")) + "</p>" : "") + "</div>";
+  h += '<div class="tw"><table><thead><tr><th>Room</th><th>Task</th><th>Spec / note</th><th class="r">Qty</th><th>Unit</th><th class="r">Rate</th><th class="r">£</th><th>Status</th><th>Pins</th></tr></thead><tbody>';
+  schedRows(T).forEach(sg => {
+    h += '<tr class="stage"><td colspan="6">' + esc(sg.stage) + '</td><td class="r num">' + (sg.gaps === sg.n ? '<span class="gaptxt">GAP</span>' : gbp(sg.sub) + (sg.gaps ? ' <span class="gaptxt">+' + sg.gaps + ' GAP</span>' : "")) + '</td><td colspan="2"></td></tr>';
+    sg.trades.forEach(tg => {
+      h += '<tr class="trade"><td colspan="9">' + esc(tg.trade) + "</td></tr>";
+      tg.lines.forEach(L => {
+        const it = L.it, r = L.r || {};
+        const note = [it.note, it.buyer === "Contractor" ? "Contractor buys materials" + (L.noSplit ? " (no material split)" : "") : ""].filter(Boolean).join(". ");
+        h += "<tr><td>" + esc(roomName(it.room)) + "</td><td>" + esc(r.item || it.rate) + "</td><td>" + esc(note) + '</td><td class="r num">' + (L.q == null ? '<span class="gaptxt">GAP</span>' : n2(L.q)) + "</td><td>" + esc(r.unit || "") +
+          '</td><td class="r num">' + (L.rateGap ? '<span class="gaptxt">GAP</span>' : gbp(L.unit[k])) + '</td><td class="r num">' + (L.gap ? '<span class="gaptxt">GAP</span>' : gbp(L[k])) + "</td><td>" + chip(L.status) + "</td><td>" +
+          pinList(it.pins).map(n => '<a href="#" class="pinlink" data-pinjump="' + n + '" data-keep>' + n + "</a>").join(" ") + "</td></tr>";
+      });
+    });
+  });
+  h += '<tr class="tot"><td colspan="6">Works total (' + esc(S.house.spec) + ')</td><td class="r num">' + gbp(T.works[k]) + '</td><td colspan="2"></td></tr>' +
+    '<tr><td colspan="6">Contingency ' + n2(T.cont, 1) + '%</td><td class="r num">' + gbp(T.total[k] - T.works[k]) + '</td><td colspan="2"></td></tr>' +
+    '<tr class="tot"><td colspan="6">Total incl contingency</td><td class="r num">' + gbp(T.total[k]) + '</td><td colspan="2">' + (T.unpriced ? '<span class="gaptxt">' + T.unpriced + " lines unpriced, total understated</span>" : "") + "</td></tr></tbody></table></div>";
+  return h;
+}
+
+function dealText(T){
+  const k = T.sel, h = S.house;
+  const g = T.unpriced ? " PLUS GAP: " + T.unpriced + " unpriced lines, understated" : "";
+  const extra = [];
+  if (T.missingRooms.length) extra.push("Rooms missing sizes: " + T.missingRooms.length);
+  if (T.tenementGap) extra.push("Tenement height: GAP");
+  return ["Address: " + (h.address || "GAP"), "Brain key: " + (h.key || "GAP"), "Asking: " + (h.asking == null ? "GAP" : gbp(h.asking)),
+    "Refurb (" + h.spec + ", incl " + n2(T.cont, 1) + "% contingency): " + gbp(T.total[k]) + g,
+    (T.cont > 0 ? "Deal Engine: type this figure in C27 and set row 40 (Refurb figure already includes contingency?) to Yes" : "Deal Engine: type this figure in C27 and set row 40 (Refurb figure already includes contingency?) to No"),
+    "Works before contingency (" + h.spec + "): " + gbp(T.works[k]) + " (if you use this figure instead, row 40 = No)",
+    "Refurb low (incl contingency): " + gbp(T.total.low) + g, "Refurb high (incl contingency): " + gbp(T.total.high) + g,
+    "Unpriced lines: " + T.unpriced + (T.unpriced ? " (total understated)" : ""), (T.bench.n ? "Benchmark £: " + gbp(T.bench[k]) + " (" + T.bench.n + " PCN benchmark lines, not STP rates)" : "Benchmark lines: none"),
+    "Spec level: " + h.spec, "Schedule version: v" + S.lock.version + (S.lock.locked ? ", locked " + stamp(S.lock.at) : ", NOT LOCKED")].concat(extra).join("\n");
+}
+function csvCell(v){ v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function csvText(T){
+  const rows = [["Room","Item / job","Qty","Trade","Stage","Spec or finish","Est £ low","Est £ high","Status","Note"]];
+  schedRows(T).forEach(sg => sg.trades.forEach(tg => tg.lines.forEach(L => {
+    const it = L.it, r = L.r || {};
+    const note = [it.note, it.buyer === "Contractor" ? "Contractor buys materials" : "", pinList(it.pins).length ? "Pins " + pinList(it.pins).join(" ") : "", L.qGap ? "Qty GAP: " + L.qWhy : ""].filter(Boolean).join("; ");
+    rows.push([roomName(it.room), r.item || it.rate, L.q == null ? "" : Math.round(L.q * 100) / 100 + " " + (r.unit || ""), r.trade || "", r.stage || "", S.house.spec,
+      L.gap ? "" : Math.round(L.low), L.gap ? "" : Math.round(L.high), L.status, note]);
+  })));
+  return rows.map(r => r.map(csvCell).join(",")).join("\n");
+}
+function vOut(T){
+  const blk = (key, title, text, sub) => '<div class="card"><div class="roomhead"><h2 style="margin:0">' + esc(title) + '</h2><div class="row">' + msg("copy_" + key) + '<button class="btn pri" data-act="copy" data-k="' + key + '" data-keep>Copy</button></div></div>' +
+    (sub ? '<p class="small muted">' + sub + "</p>" : "") + '<textarea id="out_' + key + '" readonly data-keep rows="8" class="mono" style="font-size:13px">' + esc(text) + "</textarea></div>";
+  return (S.lock.locked ? "" : '<div class="banner err"><span><strong>Schedule not locked.</strong> Lock it on the Schedule tab before pasting into the Deal Engine.</span></div>') +
+    blk("deal", "Deal Engine paste", dealText(T), "Refurb figures only. Offer maths stays in the Deal Engine.") +
+    blk("csv", "Schedule CSV", csvText(T), "For the Renovation Template. GAP lines leave £ blank.") +
+    blk("json", "Job file (JSON)", JSON.stringify(S), 'Full backup, including plan and photos. <button class="btn pri" data-act="dlJob" data-keep>Save to Files</button>') +
+    '<div class="card"><h2>Import job</h2><p class="small muted">An imported job is added as a new job. The job on screen stays in the Jobs list (House tab).</p><div class="row" style="margin-bottom:8px"><span class="filebtn pri">Choose Job file<input id="importFile" type="file" accept=".json,application/json,text/plain" data-keep></span></div><textarea id="importText" class="mono" data-keep placeholder="Or paste a Job file here"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="import" data-keep>Load pasted job</button>' + msg("import") + "</div></div>";
+}
+
+function render(){
+  clearTimeout(UI.rt);
+  const T = calcAll();
+  renderHeader(T);
+  const V = { house: vHouse, plan: vPlan, rooms: vRooms, items: vItems, totals: vTotals, schedule: vSchedule, out: vOut }[UI.tab];
+  document.getElementById("main").innerHTML = V(T);
+  document.getElementById("ratesVer").textContent = RATES.version;
+  if (S.lock.locked){
+    document.querySelectorAll("#app input, #app select, #app textarea, #app button.ed").forEach(el => {
+      if (el.hasAttribute("data-keep")) return;
+      el.disabled = true;
+    });
+    const bp = document.getElementById("brainPaste"); if (bp) bp.disabled = true;
+  }
+  UI.flashPin = null;
+}
+function setMsg(key, t, bad){ UI.msgs[key] = { t: t, bad: !!bad }; setTimeout(() => { if (UI.msgs[key] && UI.msgs[key].t === t){ delete UI.msgs[key]; render(); } }, 4000); }
+function commit(){ save(); render(); }
+
+/* ---------- events ---------- */
+function setPath(path, raw){
+  const p = path.split("."); let o = S;
+  for (let i = 0; i < p.length - 1; i++) o = o[p[i]];
+  const k = p[p.length - 1];
+  const numeric = ["asking","height","contingency","w","d","h","qty"].indexOf(k) >= 0;
+  let v = numeric ? numOrNull(raw) : raw;
+  if (numeric && v != null && v < 0) v = null;
+  if (path === "house.type"){
+    if (v === "Modern" && S.house.height == null) S.house.height = RATES.heights.modern;
+    if (v === "Tenement" && S.house.type !== "Tenement") S.house.height = RATES.heights.tenement;
+  }
+  if (p[0] === "items" && k === "rate"){ const r = RATE[v]; const it = o; it.mode = r && r.qty === "count" ? "manual" : "auto"; if (it.mode === "manual" && it.qty == null) it.qty = 1; }
+  if (p[0] === "items" && k === "mode" && v === "manual" && o.qty == null){ const q = qtyOf(o).q; o.qty = q == null ? null : Math.round(q * 100) / 100; }
+  o[k] = v;
+}
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (S.lock.locked && !el.hasAttribute("data-keep")) return;
+  if (el.id === "addRoom"){ UI.addRoom = el.value; return; }
+  if (el.id === "jobPick"){ switchJob(el.value); return; }
+  if (el.dataset && el.dataset.path){ setPath(el.dataset.path, el.value); save(); clearTimeout(UI.rt); UI.rt = setTimeout(render, 180); return; }
+  if (el.id === "importFile"){
+    const f = el.files && el.files[0]; if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => { try { const o = JSON.parse(fr.result); if (!o || !Array.isArray(o.rooms) || !Array.isArray(o.items) || !o.house) throw new Error("not a job file"); addAsNewJob(o); setMsg("jobs", "Job loaded as a new job"); render(); } catch (er) { setMsg("import", "Could not read that Job file: " + er.message, true); render(); } };
+    fr.onerror = () => { setMsg("import", "Could not open that file", true); render(); };
+    fr.readAsText(f); return;
+  }
+  if (el.id === "planFile" || el.id === "planFile2"){ readImg(el, 2000, url => { S.plan = url; commit(); }); return; }
+  if (el.dataset && el.dataset.pinphoto != null){ const i = +el.dataset.pinphoto; readImg(el, 1280, url => { S.pins[i].photo = url; commit(); }); }
+});
+function readImg(input, max, cb){
+  const f = input.files && input.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const src = fr.result; const img = new Image();
+    img.onload = () => {
+      try {
+        const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        if (sc >= 1 && src.length < 600000){ cb(src); return; }
+        const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL("image/jpeg", 0.82));
+      } catch (err) { cb(src); }
+    };
+    img.onerror = () => cb(src);
+    img.src = src;
+  };
+  fr.readAsDataURL(f);
+}
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab){ UI.tab = tab.dataset.tab; UI.confirm = null; render(); window.scrollTo(0, 0); return; }
+  const pj = e.target.closest("[data-pinjump]");
+  if (pj){ e.preventDefault(); const n = +pj.dataset.pinjump; UI.tab = "plan"; UI.flashPin = n; render(); const c = document.getElementById("pincard" + n); const pb = document.getElementById("planbox");
+    if (pj.classList.contains("pin") && c) c.scrollIntoView({ behavior: "smooth", block: "start" }); else if (pb) pb.scrollIntoView({ block: "start" }); return; }
+  const box = e.target.closest("#planbox");
+  if (box && e.target.id === "planImg"){
+    if (S.lock.locked) return;
+    const rc = e.target.getBoundingClientRect();
+    const x = Math.round((e.clientX - rc.left) / rc.width * 10000) / 100, y = Math.round((e.clientY - rc.top) / rc.height * 10000) / 100;
+    const n = S.pins.reduce((m, p) => Math.max(m, p.n), 0) + 1;
+    S.pins.push({ n: n, x: x, y: y, room: "", note: "", photo: null }); commit(); return;
+  }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, i = b.dataset.i != null ? +b.dataset.i : null;
+  if (S.lock.locked && ["copy","unlock","cancel","newJob","delJobAsk","delJobYes","dlJob","import"].indexOf(act) < 0) return;
+  switch (act){
+    case "cancel": UI.confirm = null; render(); break;
+    case "newJob": S = blankState(); UI.confirm = null; UI.tab = "house"; save(); setMsg("jobs", "New job started"); render(); window.scrollTo(0, 0); break;
+    case "delJobAsk": UI.confirm = "delJob"; render(); break;
+    case "delJobYes": {
+      const gone = S.jobId; delete JOBS.jobs[gone]; JOBS.deleted[gone] = Date.now(); cloudQueue();
+      const rest = Object.keys(JOBS.jobs).sort((a, b) => (JOBS.jobs[b].updated || 0) - (JOBS.jobs[a].updated || 0));
+      UI.confirm = null;
+      if (rest.length){ S = JOBS.jobs[rest[0]]; JOBS.current = S.jobId; writeLocal(); } else { S = blankState(); save(); }
+      setMsg("jobs", "Job deleted"); render(); break; }
+    case "dlJob": {
+      const name = ((S.house.address || "site-costing-job").replace(/[^A-Za-z0-9 ._-]+/g, " ").replace(/\s+/g, " ").trim() || "site-costing-job") + ".json";
+      const data = JSON.stringify(S);
+      (async () => {
+        try {
+          const d = (typeof claude !== "undefined" && claude.use) ? await claude.use("downloads") : null;
+          if (!d){
+            try { const url = URL.createObjectURL(new Blob([data], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); setMsg("copy_json", "Saved " + name + " (Downloads in Files)"); }
+            catch (e2) { setMsg("copy_json", "Could not save: use Copy", true); }
+            render(); return; }
+          await d.save({ filename: name, data: data }); setMsg("copy_json", "Saved " + name);
+        } catch (e) { setMsg("copy_json", e && e.code === "declined" ? "Not saved" : "Could not save: use Copy", true); }
+        render();
+      })();
+      break; }
+    case "parseBrain": {
+      const t = (document.getElementById("brainPaste").value || "").split(/\r?\n/).find(l => l.trim());
+      if (!t){ setMsg("brain", "Nothing to read", true); render(); break; }
+      const p = t.split("|").map(s => s.trim());
+      if (p.length < 2){ setMsg("brain", "Expected key | address | asking | link", true); render(); break; }
+      S.house.key = p[0] || ""; S.house.address = p[1] || ""; S.house.asking = numOrNull(p[2]); S.house.link = p[3] || "";
+      if (S.example){ S.example = false; }
+      setMsg("brain", "Filled: " + S.house.address + (S.house.asking == null ? ". Asking is a GAP" : "")); commit(); break; }
+    case "planClear": S.plan = null; commit(); break;
+    case "pinDel": { const n = S.pins[i].n; S.pins.splice(i, 1); S.items.forEach(it => { it.pins = pinList(it.pins).filter(x => x !== n).join(", "); }); commit(); break; }
+    case "pinPhotoDel": S.pins[i].photo = null; commit(); break;
+    case "pinItem": { const p = S.pins[i]; const it = addItem(p.room || "whole", "plaster", { pins: String(p.n), note: p.note }); UI.tab = "items"; commit(); const el = document.getElementById("iRate_" + it.id); if (el){ el.scrollIntoView({ block: "center" }); } break; }
+    case "roomAdd": S.rooms.push({ id: nid(), name: "Room " + (S.rooms.length + 1), level: "", w: null, d: null, h: null, scope: "Refurbish" }); commit(); break;
+    case "roomStd": ["Hall","Living room","Kitchen","Bedroom 1","Bedroom 2","Bathroom"].forEach(nm => S.rooms.push({ id: nid(), name: nm, level: "", w: null, d: null, h: null, scope: "Refurbish" })); setMsg("rooms", "Six rooms added, sizes are GAP"); commit(); break;
+    case "roomDel": { const id = S.rooms[i].id; S.rooms.splice(i, 1); S.items = S.items.filter(it => it.room !== id); S.pins.forEach(p => { if (p.room === id) p.room = ""; }); commit(); break; }
+    case "quickRoom": { const r = roomById(b.dataset.id); quickAdd(r.id); setMsg("rooms", "Six lines added for " + (r.name || "room")); commit(); break; }
+    case "quickAll": { const rs = S.rooms.filter(r => r.scope === "Refurbish"); rs.forEach(r => quickAdd(r.id)); setMsg("rooms", rs.length * 6 + " lines added"); commit(); break; }
+    case "itemAdd": { const r = document.getElementById("addRoom").value; UI.addRoom = r; addItem(r, "plaster"); setMsg("items", "Line added to " + roomName(r)); commit(); break; }
+    case "quickSel": { const r = document.getElementById("addRoom").value; UI.addRoom = r; if (r === "whole"){ setMsg("items", "Pick a room for quick add", true); render(); break; } quickAdd(r); setMsg("items", "Six lines added to " + roomName(r)); commit(); break; }
+    case "itemDel": S.items.splice(i, 1); commit(); break;
+    case "lock": if (calcAll().unpriced > 0){ UI.confirm = "lock"; render(); break; } /* falls through */
+    case "lockYes": UI.confirm = null; S.lock.locked = true; S.lock.at = new Date().toISOString(); S.lock.history.push({ v: S.lock.version, at: S.lock.at }); commit(); break;
+    case "unlock": S.lock.locked = false; S.lock.version += 1; S.lock.at = null; commit(); break;
+    case "copy": {
+      const k = b.dataset.k, ta = document.getElementById("out_" + k), text = ta.value;
+      const fallback = () => { try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (er) {} UI.msgs["copy_" + k] = { t: "Copy blocked: text selected, copy it from the menu", bad: true }; renderMsgOnly(b, k); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(() => { setMsg("copy_" + k, "Copied"); render(); }).catch(fallback);
+        } else fallback();
+      } catch (er) { fallback(); }
+      break; }
+    case "import": {
+      const raw = document.getElementById("importText").value;
+      try {
+        const o = JSON.parse(raw);
+        if (!o || !Array.isArray(o.rooms) || !Array.isArray(o.items) || !o.house) throw new Error("not a job file");
+        addAsNewJob(o); setMsg("jobs", "Job loaded as a new job"); render();
+      } catch (er) { setMsg("import", "Could not read that Job file: " + er.message, true); render(); }
+      break; }
+  }
+});
+function renderMsgOnly(btn, k){
+  const row = btn.parentElement; let m = row.querySelector(".msg");
+  if (!m){ m = document.createElement("span"); m.className = "msg bad"; row.insertBefore(m, btn); }
+  m.textContent = UI.msgs["copy_" + k].t;
+}
+
+/* ---------- start ---------- */
+S = load() || exampleState();
+JOBS.jobs[S.jobId] = S; JOBS.current = S.jobId; writeLocal();
+try { if (storeOK && localStorage.getItem(STORE_KEY)) localStorage.setItem(STORE_KEY + "-migrated", "1"); } catch (e) {}
+render();
+renderCloud();
+cloudStart();
+
+</script>
+
+</body></html>

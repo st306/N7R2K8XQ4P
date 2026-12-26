@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Brain">
 <meta name="robots" content="noindex,nofollow">
 <title>Property Brain — STP Deals [LIVE]</title>
-<meta name="description" content="STP Property Brain. Reads and writes the STP Deals [LIVE] Google Sheet (Buy list, Live deals, Brain fields) through an Apps Script web app. Airtable is removed; nothing here reads it. Max offer and profit figures are the Deal Engine results from the Live deals tab; PROVISIONAL means no sold comps and no Home Report value yet.">
+<meta name="description" content="STP Property Brain. Reads and writes the STP Deals [LIVE] Google Sheet (Buy list, Live deals, Brain fields) through an Apps Script web app. Airtable is retired and read-only; nothing here reads it once connected. Max offer and profit figures are the Deal Engine results from the Live deals tab; PROVISIONAL means no sold comps and no Home Report value yet.">
 <style>
   :root {
     color-scheme: light;
@@ -1337,6 +1337,7 @@
 <div class="modal" id="passModal"><div class="modal-card"><div class="eyebrow">Property Brain learning</div><h2>Why are you rejecting this property?</h2><p style="color:var(--muted)">Press <b>1</b> to <b>4</b>, or type a reason and press Enter. The property is passed immediately and the reason is saved to the Buy list (STP Deals [LIVE]). <b>Esc</b> cancels without passing.</p><div class="reason-grid" id="reasonGrid"></div><input id="passReasonQuick" type="text" autocomplete="off" placeholder="or type a reason, then Enter" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px"><div class="cap-error" id="passQuickError"></div><div class="modal-actions"><button class="smallbtn" id="cancelPass">Cancel</button></div></div></div><div class="modal" id="issueModal"><div class="modal-card"><div class="eyebrow">Property Brain · Issue capture</div><h2>Log an issue for Claude</h2><p style="color:var(--muted)">Goes straight into the Workstream Register queue for review — no email, no chat needed. One line is enough.</p><textarea class="cap-textarea" id="issueText" placeholder="e.g. GDV comps look wrong on 14 Cecil Street — pulling flats not houses"></textarea><div class="cap-error" id="issueError"></div><div class="modal-actions"><button class="smallbtn" id="cancelIssue" type="button">Cancel</button><button class="btn" id="submitIssue" type="button">Log issue</button></div></div></div><div class="modal" id="passReasonModal"><div class="modal-card"><div class="eyebrow">Property Brain · Screen 3</div><h2>Why pass?</h2><p style="color:var(--muted)">Tap one. It records the Pass at once. Or type a reason below.</p><div class="reason-grid" id="passReasonGrid"></div><textarea class="cap-textarea" id="passReasonText" placeholder="e.g. Roof scope in the Home Report is heavier than the refurb budget can absorb"></textarea><div class="cap-error" id="passReasonError"></div><div class="modal-actions"><button class="smallbtn" id="cancelPassReason" type="button">Cancel</button><button class="btn" id="submitPassReason" type="button">Record Pass</button></div></div></div><div class="modal" id="refModal"><div class="modal-card ref-modal-card"><div class="eyebrow">Property Brain · Quick reference</div><h2>Refurb tiers &amp; ADS by price band</h2><p class="ref-note">Interim reference for screening — not a full appraisal. Worst-case figures only, so you can sense-check a deal before the purchase price is fixed. Replace with proper deal appraisal methodology when that work lands.</p><div class="ref-section"><h3>Refurb cost — three levels</h3><div class="ref-tiers"><div class="ref-tier"><div class="t-name">Light</div><div class="t-val">£17,500</div><div class="t-src">Seen: £12,000–£17,500 across sources. Highest shown here (worst case).</div></div><div class="ref-tier"><div class="t-name">Medium</div><div class="t-val">£27,000</div><div class="t-src">Seen: £25,000–£27,000 across sources. Highest shown here (worst case).</div></div><div class="ref-tier"><div class="t-name">Full</div><div class="t-val">£45,000</div><div class="t-src">Seen: £40,000–£45,000 across sources. Highest shown here (worst case).</div></div></div><div class="ref-flag">Source figures for these tiers disagree across the Master Deal Calculator files (AC-CALCSYNC-01, still open — Stu checking which file is authoritative). Figures above are the highest — most conservative — seen in any source, so they hold as worst case whichever file wins. Add your own 15% contingency on top per the deal-appraisal standard if costs look light for the actual scope.</div></div><div class="ref-section"><h3>ADS worst case by purchase price</h3><p class="ref-note" style="margin:0 0 4px">ADS is a flat 8% of the <em>whole</em> price once it's £40,000 or more — a cliff-edge, not banded like LBTT. So the top of each price band is the true worst case for that band.</p><table class="ref-table"><thead><tr><th>Purchase price band</th><th style="text-align:right">Worst-case ADS</th></tr></thead><tbody id="adsBandBody"></tbody></table></div><div class="modal-actions"><button class="smallbtn" id="closeRef" type="button">Close</button></div></div></div><div class="modal" id="ybModal"><div class="modal-card" id="ybModalCard"></div></div><div class="modal" id="numModal"><div class="modal-card num-modal-card" id="numModalCard"></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div><div id="loadPill" role="status" aria-live="polite"></div><div id="phoneDecide" aria-label="Decision"><button class="pd-yes" type="button" data-pd="vYes">Proceed</button><button class="pd-no" type="button" data-pd="vNo">Pass</button><button class="pd-more" type="button" data-pd="more" aria-label="All decision buttons">More</button></div>
 
 <script>
+const BASE='appjVRP7n8LtgDkKn', TABLE='tblZlJuNnQpSDEInI';
 /* v2.7.5 (21/08/2026). Stu: "If you update the brain and save it, and I am
    using it, please make it flash up to reload or tell me."
    A file:// page cannot watch its own file on disk - Chrome blocks fetching it
@@ -1402,8 +1403,9 @@ function isEdinburghRec(r){ const f=(r&&r.fields)||{}; return isEdinburghZone((f
    listings, quoted plot names and unnumbered same-street pairs are not merged unless cross-portal at the same price and beds; decision
    bar padding includes the safe area and re-checks on resize; fades show cut-off tabs. Update banner fires only when App Control is
    NEWER than BUILD (the phone copy runs ahead of Drive). Rollback: commit 4aecf44 (v3.13.4). */
-const BUILD='3.24.0'; /* v3.24.0 (26/12/2026, Stu "T yes, remove the Airtable code"): every call to Airtable is removed, with the token setup screen. A browser that is not connected shows the Connect screen; an old saved Airtable token is ignored here and left in place (spotted.html reads it). spotted.html is not changed and still calls Airtable. Connected behaviour is unchanged. Field keys that still look like Airtable ids are only names used inside the page and in the Sheet's Brain fields tab. Rollback: git revert this commit. */
+const BUILD='3.23.3';
 const BUILD_3232_NOTE='3.23.2'; /* v3.23.3 (14/12/2026): D (Duplicate) writes pass_reason 'Duplicate (Stu date)' to the Sheet with the N. Rollback: git revert this commit. */ /* v3.23.2 (26/11/2026, Maintenance, Stu 15:36): Why pass? has four reasons: Turnkey, No Margin, Under Offer (drafts the agent email), Under Offer, No Interest (no draft). Rollback: git revert this commit (previous 88c491c). */ const BUILD_3231_NOTE='3.23.1'; /* v3.23.1 (25/11/2026, Maintenance, auto-fix rule; Stu 23:02 "I cant see the map"): the Book a viewing map is always drawn and shows every live Yes house (Decide, Book a viewing, refurb, With agents; not Passed), coloured by bucket with a key; the list-to-pin link for houses to book is unchanged. Rollback: git revert this commit (previous 92fe458 page). */ const BUILD_3230_NOTE='3.23.0'; /* v3.23.0 (20/11/2026, Stu T 16:54; triage row 29; design DESIGN_ScreenCut_20261119 Option A): two nav buttons, Today and Buckets. Today opens the triage card while anything is untriaged (tap Today again for the tiles). Buckets carries one strip: Decide, Book a viewing, With agents, Passed, Watch. The six internal modes, keys, refresh holds and the card are unchanged; the Review nav button is gone (Stu 19 Nov: no review). Rollback: git revert this commit (previous 80af340). */ const BUILD_3224_NOTE='3.22.4'; /* v3.22.4 (20/11/2026, Stu T 16:54; triage rows 30, 31, 32): map tiles from OpenStreetMap (CARTO now wants a key); houses with only a part postcode (e.g. KA13) get a pin at the area centre and houses with none are listed under the map; Proceed no longer asks for a viewing date. Rollback: git revert this commit (previous a78de71 page, dd91419 main). */ const BUILD_3223_NOTE='3.22.3'; /* v3.22.3 (17/11/2026, Stu T): Triage health strip shows Inputs and Data only; Pipeline removed (it read retired Airtable fields and was always red). Tapping a light says why. Rollback: git revert this commit (previous 8130a57). */ const BUILD_3222_NOTE='3.22.2'; /* v3.22.2 (17/11/2026, Stu "batch yes"): tap the saving pill to save a copy of unsaved decisions for Claude to write in bulk, then clear them once Claude confirms. Rollback: git revert this commit (previous dfb9408). */ const BUILD_3221_NOTE='3.22.1'; /* v3.22.1 (13/11/2026, Stu 16:29: no search on the phone): a Search button on the phone header opens the search box with the cursor in it. Rollback: git revert this commit (previous 528c9ba). */ const BUILD_3220_NOTE='3.22.0'; /* v3.22.0 (12/11/2026, Go Live, Stu Yes 23:45): house card boxes for HR value, Viewing date, Viewed, Note of interest and Closing date, saved to Live deals J/K, X, Y, Z, AA through the Sheet link (script Version 13). Rollback: git revert this commit (previous e4551db). */ const BUILD_3212_NOTE='3.21.2'; /* v3.21.2 (12/11/2026, Go Live card test): Open Home Report button under the address on the house card when Live deals has an HR link. Rollback: git revert this commit (previous 274f698). */ const BUILD_3211_NOTE='3.21.1'; /* v3.21.1 (12/11/2026, Stu in-app 11 Nov 01:26: save message covered the bottom buttons): on phones the toast shows at the top and ignores taps. Rollback: git revert this commit (previous cba3206). */ const BUILD_3210_NOTE='3.21.0'; /* v3.21.0 (09/11/2026, Stu: "approve stage 2"): triage card is Yes or No, with Yes, needs refurb (writes R) under it; No Picture, Watch and Yes + analysis removed from triage (buttons, phone bar, keys P, W, Shift+Y). Old R, P and Watch data untouched; Watch screen and Review unchanged. Rollback: git revert this commit (previous fe6a6cc). */ /* v3.20.0 (04/11/2026, Stu: "Yes, run the rename"): the five Airtable field IDs kept in Brain fields (Potential deal, Triage date, Decision, Pass reason, Notes) are now potential_deal, triage_date, airtable_decision, pass_reason, notes when the page is connected to the Sheet. Old keys are still read and are renamed on read and on save. Airtable-token mode keeps the old IDs. Rollback: git revert this commit and restore the sheet tab ARCHIVE_Brain fields_20261104 over Brain fields. */ /* v3.19.0 (03/11/2026): Pass - Under Offer now calls the Sheet link underOffer action (Gmail draft, never sent). */ /* v3.18.0 (31/10/2026): house card Live deals panel (HR in, HR link, HR value, agent, email, thread W, Max offer + PROVISIONAL, viewing X; blank = GAP), Request Home Report and Draft decline open Gmail compose (nothing sent), Book a viewing sorted by agent then town. Rollback: git revert, previous e4b74ec. */ /* v3.17.0 (30/10/2026): HR in date counts as report in; six Pass reasons; 1 h cache keyed on build. Rollback: git revert, previous 72b734a. */ /* v3.15.0 (26/10/2026): reads and writes the STP Deals Sheet once connected (adapter at the foot of the page); unconnected browsers keep v3.14.0 Airtable behaviour. Rollback: commit 7d22d2d. */ const BUILD_3140_NOTE='3.14.0'; /* v3.14.0 (20/10/2026): Review tab runs on the Deal Engine maths. Rollback: commit 12ca561 (v3.13.5). */ const BUILD_PREV_NOTE='3.13.5'; /* v3.13.5 changelog above. Previous: v3.13.4 (18/10/2026), rollback commit 4aecf44. Before that: v3.13.3 (18/10/2026), rollback commit 2cd1d1d. Before that: v3.13.2 (15/10/2026): v3.13.2 (15/10/2026): red-flag button logs to the Property Sprint Register (tbl5l7bViIJjBvfzz), not the dead capture queue. */
+const CONTROL_TABLE='tblDGKgorkTQkAXBc';
 /* v3.4.0 (28/08/2026), AC-BRAINUX-WINDOW-01 + AC-BRAIN-PROCEEDFLOW-01.
    THE YES BOARD BECOMES THE "WHERE WE ARE" SCREEN. Stu, 27/08, verbatim:
    "Yes board needs to be the where we are display... every click to have an
@@ -1421,6 +1423,7 @@ const BUILD_3232_NOTE='3.23.2'; /* v3.23.3 (14/12/2026): D (Duplicate) writes pa
    So: every stage now has exactly ONE next action, one owner (him or the
    agent), a plain-English line saying what is being waited on, and a day count
    with a per-stage patience threshold. Nothing renders a dash. */
+const AGENTS_TABLE='tblzYrr5KihQ8y5DU';
 /* v3.6.1 (28/08/2026): the two tables the Health board reads. Both are small
    (one row per day, one row per portal per day) so they are pulled whole on
    every refresh; neither is on the hot path for any other screen. */
@@ -2238,6 +2241,10 @@ function openPassModal(r){
   document.getElementById('passModal').classList.add('open');
 }
 function closePassModal(){document.getElementById('passModal').classList.remove('open');pendingPassRecord=null;selectedPassReason='';}
+/* capture-insert 21 Aug 26 (repointed 15 Oct 26 to the Property Sprint Register, tbl5l7bViIJjBvfzz; it first wrote to the retired capture queue),
+   same convention as the 20 Aug chat-capture rows (Status=Needs Review, Lifecycle=Open, REF/Desk/Priority left for triage).
+   Reuses the dashboard's existing atToken. That token was scoped to the Property Analysis CRM base only when first set up,
+   so it needs the STP Control base (app4ijRuyYLVNFpxZ) added at airtable.com/create/tokens, data.records:write, before this works. */
 function adsBandRows(){
   const rate=(numeric(DEFAULT_APPRAISAL.adsRate)||8)/100, step=15000, start=40000, end=280000;
   let rows='<tr><td>Under '+gbp(start)+'</td><td class="ref-num">No ADS due</td></tr>';
@@ -2472,8 +2479,41 @@ async function submitPassReason(){
   }catch(e){ err.textContent=String(e.message||e); err.classList.add('show'); }
   finally{ saving=false; btn.disabled=false; btn.textContent='Record Pass'; }
 }
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function submitIssue(){ const err=document.getElementById('issueError'); if(err){ err.textContent='The Brain is not connected to the Buy list, so this cannot be logged yet.'; err.classList.add('show'); } }
+async function submitIssue(){
+  const text=document.getElementById('issueText').value.trim();
+  const err=document.getElementById('issueError');
+  err.classList.remove('show'); err.textContent='';
+  if(!text) return;
+  const token=localStorage.getItem('atToken');
+  if(!token){ err.textContent='No Airtable token saved in this dashboard.'; err.classList.add('show'); return; }
+  const btn=document.getElementById('submitIssue'); btn.disabled=true; btn.textContent='Logging…';
+  try{
+    /* v3.13.2 (15/10/2026), Stu approved: the flag button logs to the Property Sprint Register
+       (Title, Spec, Owner, Status Open, Date) instead of the dead Workstream Register capture queue. */
+    const r=await fetch('https://api.airtable.com/v0/app4ijRuyYLVNFpxZ/tbl5l7bViIJjBvfzz',{
+      method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({fields:{
+        'fldLp04WaHJ3vbZ31':'Brain flag: '+Array.from(text.replace(/\s+/g,' ')).slice(0,90).join(''),
+        'flddDscvXKMPmEUYw':text+'\n\nSource: Stu, Brain screen flag, '+new Date().toISOString(),
+        'fld9ZNmyBwBRWDRuL':'Stu',
+        'fldkWQMHRO1xD5RvM':'Open',
+        'fldAE04yW9ixvXcXf':new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date())
+      }})
+    });
+    if(!r.ok){
+      const body=await r.text();
+      throw new Error('HTTP '+r.status+(r.status===403||r.status===404?' — this token likely does not have access to the STP Control base yet. Add base access at airtable.com/create/tokens, scope data.records:write, then try again.':': '+body.slice(0,160)));
+    }
+    closeIssueModal();
+    toast('Logged — Claude will pick it up.');
+  }catch(e){
+    err.textContent=String(e.message||e);
+    err.classList.add('show');
+  }finally{
+    btn.disabled=false; btn.textContent='Log issue';
+  }
+}
 
 
 
@@ -2668,8 +2708,24 @@ function chipify(parts){
 }
 function statusClass(r){ const s=dealOf(r); return sameStatus(s,STATUS.watch)?'watch':sameStatus(s,STATUS.ready)?'ready':''; }
 
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function patchDeal(rec,statusName,extraFields){ throw new Error('The Brain is not connected to the Buy list.'); }
+async function patchDeal(rec,statusName,extraFields){
+  const token=localStorage.getItem('atToken');
+  /* v3.6.5 (28/08/2026), AC-TRIAGEDATE-01. EVERY Potential deal write from this
+     app comes through here — triage Y/N/watch, the Screen 3 gate, the promote
+     path — so this is the one place the screening clock can be started without
+     scattering the same line through five call sites and missing one.
+     ONLY IF BLANK. It records the FIRST verdict, never a revision: a record
+     re-screened next month must not silently move its own throughput figure,
+     which would make the measurement flatter itself exactly when the desk was
+     redoing work. Never backfilled either — see the field description. */
+  const stamp=(rec.fields||{})[F.triageDate]?null:new Date().toISOString();
+  const r=await fetch('https://api.airtable.com/v0/'+BASE+'/'+TABLE+'/'+rec.id,{
+    method:'PATCH', headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({fields:Object.assign({[F.deal]:statusName},stamp?{[F.triageDate]:stamp}:{},extraFields||{}),typecast:true})});
+  if(!r.ok){ const e=await r.json().catch(()=>({})); throw new Error('Write failed ('+r.status+'). Token needs data.records:write scope. '+((e.error&&e.error.message)||'')); }
+  Object.assign(rec.fields,{[F.deal]:statusName},stamp?{[F.triageDate]:stamp}:{},extraFields||{});
+  noteLocalWrite(rec,Object.assign({[F.deal]:statusName},stamp?{[F.triageDate]:stamp}:{},extraFields||{}));
+}
 /* v3.13.1 (15/10/2026), Stu (red flag): "After clicking Yes, jumping back records after the click."
    ROOT CAUSE. refreshData() runs every 60 seconds and a full fetch is ~70 sequential pages, so it can
    still be in flight when Stu decides a record. Pages fetched before the write carry the OLD values;
@@ -7098,8 +7154,15 @@ function hrAwaitingStu(rec){
   const m=line.match(/awaiting stu\s*[-\u2013:]\s*(.+)$/i);
   return (m?m[1]:'needs you').trim();
 }
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function patchFields(rec,fields){ throw new Error('The Brain is not connected to the Buy list.'); }
+async function patchFields(rec,fields){
+  const token=localStorage.getItem('atToken');
+  const r=await fetch('https://api.airtable.com/v0/'+BASE+'/'+TABLE+'/'+rec.id,{
+    method:'PATCH', headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({fields:fields,typecast:true})});
+  if(!r.ok){ const e=await r.json().catch(()=>({})); throw new Error('Write failed ('+r.status+'). '+((e.error&&e.error.message)||'')); }
+  Object.assign(rec.fields,fields);
+  noteLocalWrite(rec,fields); /* v3.13.1: survives a refresh already in flight */
+}
 
 /* The five stages, read from the record's own dates. Nothing is inferred:
    a stage is done when the field that records it has a value. */
@@ -7526,8 +7589,15 @@ async function passWithReason(rec,reason){
    this field on a two-hour cadence. These two keys are designed to be pressed
    fast and often, so a stale-copy append would eat another routine's evidence
    at exactly the moment it is most likely to. One GET per press. */
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function freshNotes(rec){ return String((rec.fields||{})[F.notes]||''); }
+async function freshNotes(rec){
+  const token=localStorage.getItem('atToken');
+  const r=await fetch('https://api.airtable.com/v0/'+BASE+'/'+TABLE+'/'+rec.id,{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok) throw new Error('Could not re-read the record before writing ('+r.status+'). Nothing was changed.');
+  const j=await r.json();
+  const n=String((j.fields||{})[F.notes]||'');
+  rec.fields[F.notes]=n;
+  return n;
+}
 function livenessStamped(rec,word){
   const notes=String((rec.fields||{})[F.notes]||'');
   const re=new RegExp('LIVENESS CHECKED\\s+\\d{2}/\\d{2}\\s+-\\s+'+word,'i');
@@ -8324,8 +8394,23 @@ function buildCmp(a,b){
   for(let i=0;i<Math.max(x.length,y.length);i++){ const p=parseInt(x[i],10)||0, q=parseInt(y[i],10)||0; if(p!==q) return p<q?-1:1; }
   return 0;
 }
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function checkForNewBuild(){}
+async function checkForNewBuild(token){
+  /* Never allowed to break the dashboard: every failure path is silent and the
+     app carries on. One extra request per refresh, against a one-row table. */
+  try{
+    const r=await fetch('https://api.airtable.com/v0/'+BASE+'/'+CONTROL_TABLE+'?returnFieldsByFieldId=true&pageSize=5',{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok) return;
+    const d=await r.json();
+    const row=(d.records||[]).find(x=>String((x.fields||{})[CF.key]||'').trim()==='PROPERTY_BRAIN');
+    if(!row) return;
+    const latest=String((row.fields||{})[CF.build]||'').trim();
+    /* v3.13.5, Stu: the phone copy runs ahead of the desktop Drive copy, so App Control can hold an OLDER build than this one.
+       The banner fires only when App Control is NEWER than BUILD, never merely different. */
+    if(!latest||buildCmp(latest,BUILD)<=0||latest===updateSeen) return;
+    updateSeen=latest;
+    showUpdateBanner(latest,String((row.fields||{})[CF.note]||'').trim());
+  }catch(_){}
+}
 function showUpdateBanner(latest,note){
   const old=document.getElementById('updateBar'); if(old) old.remove();
   const bar=document.createElement('div');
@@ -8349,14 +8434,41 @@ function showUpdateBanner(latest,note){
    Without it the app behaves exactly as it did in 3.3.3 — every screen still
    works, the contact panel just says it has no route on file. Contact data is
    a convenience on top of the chain, never a dependency of it. */
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function loadAgentBranches(){}
+async function loadAgentBranches(token){
+  try{
+    const out={};
+    let offset='';
+    do{
+      const url='https://api.airtable.com/v0/'+BASE+'/'+AGENTS_TABLE+'?returnFieldsByFieldId=true&pageSize=100'+(offset?('&offset='+encodeURIComponent(offset)):'');
+      const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
+      if(!r.ok) return;
+      const d=await r.json();
+      for(const rec of (d.records||[])){ out[rec.id]=rec.fields||{}; }
+      offset=d.offset||'';
+    }while(offset);
+    agentBranches=out;
+  }catch(_){ /* leave whatever was already loaded; never throw */ }
+}
 /* v3.6.1: the Health board's two small tables. Failure is swallowed on purpose
    — a health screen that takes the whole app down when one of its inputs is
    unreachable would be the joke version of itself. An empty list renders grey
    ("could not be measured"), which is the honest state. */
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function loadHealthTables(){}
+async function loadHealthTables(token){
+  const grab=async(table,sortField)=>{
+    try{
+      const url='https://api.airtable.com/v0/'+BASE+'/'+table+'?returnFieldsByFieldId=true&pageSize=30'
+        +'&sort%5B0%5D%5Bfield%5D='+encodeURIComponent(sortField)+'&sort%5B0%5D%5Bdirection%5D=desc';
+      const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
+      if(!r.ok) return null;
+      const d=await r.json();
+      return d.records||[];
+    }catch(_){ return null; }
+  };
+  /* v3.12.1: Routine Health (ROUTINE_TABLE) retired 26/09 — no longer read. */
+  const [bl,cap]=await Promise.all([grab(BACKLOG_TABLE,BF.date),grab(CAPTURE_TABLE,KF.date)]);
+  if(bl) backlogRows=bl;
+  if(cap) captureRows=cap;
+}
 /* The branch record behind a property, or null. Reads ONLY the canonical link
    — never the free-text Estate Agent name, which is wrong or blank on roughly
    40% of records (Parked-Review field note, measured 17/08) and would route a
@@ -8376,8 +8488,45 @@ function loadPill(text){
   if(text){ el.textContent=text; el.classList.add('show'); } else el.classList.remove('show');
 }
 function loadMsg(n,pages){ return 'Loading '+Number(n).toLocaleString('en-GB')+' records...'+(pages?(' page '+pages):''); }
-/* v3.24.0: Airtable version removed. The Sheet link below supplies the working one. */
-async function fetchAll(_token,onProgress){ throw new Error('The Brain is not connected to the Buy list.'); }
+async function fetchAll(token,onProgress){
+  // 27/07/2026 fix: the table is ~6,800 rows and growing live (intake pipeline
+  // writes new records continuously), so pageSize=100 means ~70 sequential
+  // requests per refresh. Without an explicit sort, Airtable's page-to-page
+  // order is only the base's implicit row order, which can shift mid-fetch
+  // when records are inserted/edited elsewhere — a record already returned on
+  // an earlier page reappears on a later one (duplicate), or a record shifts
+  // past the page boundary entirely (silently skipped, "jumps back" on the
+  // next refresh when it resurfaces). Sorting on Address (immutable in normal
+  // use, unlike Last Modified) gives every page request the same fixed
+  // ordering regardless of concurrent writes, so pagination stays consistent.
+  // The id Set below is belt-and-braces: even a same-page duplicate can never
+  // reach the queue.
+  let out=[],offset='';
+  const seen=new Set(), sigParts=[];
+  // Secondary sort on Asking price narrows the tie-break group for the ~108
+  // records with a blank Address (verified live 27/07) — Address alone would
+  // otherwise leave all of them as one large equal-sort block.
+  const sortQS='&sort%5B0%5D%5Bfield%5D='+encodeURIComponent(F.addr)+'&sort%5B0%5D%5Bdirection%5D=asc'
+    +'&sort%5B1%5D%5Bfield%5D='+encodeURIComponent(F.ask)+'&sort%5B1%5D%5Bdirection%5D=asc';
+  do{
+    const url='https://api.airtable.com/v0/'+BASE+'/'+TABLE+'?returnFieldsByFieldId=true&pageSize=100'+sortQS+(offset?('&offset='+encodeURIComponent(offset)):'');
+    let r;
+    for(let attempt=0;attempt<3;attempt++){
+      r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
+      if(r.status!==429) break;
+      await new Promise(resolve=>setTimeout(resolve,30000));
+    }
+    if(!r.ok) throw new Error('Airtable says '+r.status+' — check the token, base access or rate limits.');
+    const d=await r.json();
+    const pageRecs=[];
+    for(const rec of (d.records||[])){ if(!seen.has(rec.id)){ seen.add(rec.id); out.push(rec); pageRecs.push(rec); } }
+    sigParts.push(pageSignature(pageRecs)); /* v3.13.3-dev: hashed per page as it arrives, so no single long block at the end */
+    offset=d.offset||'';
+    if(onProgress){ try{ onProgress(out.length,sigParts.length,!offset); }catch(_){} } /* v3.13.5 */
+  }while(offset);
+  out.__sig=hashStr(sigParts.join('|'))+'/'+out.length;
+  return out;
+}
 
 function wireStaticControls(){
   /* v3.13.5: phone header is one line; the menu button shows search, arrows, refresh and tools. Filters start folded on a phone. */
@@ -8397,7 +8546,7 @@ function wireStaticControls(){
   document.getElementById('modeReview').onclick=()=>setMode('review');
   document.getElementById('modeWatch').onclick=()=>setMode('watch');
   document.getElementById('lightbox').onclick=function(){this.style.display='none';this.setAttribute('aria-hidden','true');};
-  document.getElementById('tokBtn').onclick=()=>{ location.reload(); };
+  document.getElementById('tokBtn').onclick=()=>{ if(confirm('Replace the saved Airtable token?')){ localStorage.removeItem('atToken'); location.reload(); } };
   document.getElementById('refreshBtn').onclick=()=>refreshData({manual:true});
   window.addEventListener('hashchange',()=>{ if(applyHash()) render(); });
   document.getElementById('clearFilters').onclick=()=>resetFilters();
@@ -8500,9 +8649,16 @@ async function init(){
   wireStaticControls(); syncFilterUI();
   const app=document.getElementById('app');
   const token=localStorage.getItem('atToken');
+  if(!token){
+    document.getElementById('filterShell').classList.add('hidden');
+    ['prevBtn','nextBtn','refreshBtn'].forEach(id=>document.getElementById(id).disabled=true);
+    app.innerHTML='<div class="card setup pad"><h2>One-time setup</h2><p>This dashboard reads and writes Airtable, so it needs a personal access token. The token is saved only in this browser under <b>atToken</b>.</p><ol><li>Open <b>airtable.com/create/tokens</b></li><li>Name it, for example <b>Deal Intelligence V2.1</b></li><li>Add scopes <b>data.records:read</b> and <b>data.records:write</b></li><li>Add access to base <b>Property Analysis CRM</b></li><li>Create the token, copy it and paste it below.</li></ol><input id="tok" type="password" autocomplete="off" placeholder="pat…"><button class="btn" id="saveTok" type="button">Save and open dashboard</button></div>';
+    document.getElementById('saveTok').onclick=()=>{ const v=document.getElementById('tok').value.trim(); if(v){ localStorage.setItem('atToken',v); location.reload(); } };
+    return;
+  }
   try{
     /* v3.13.5: say what is happening while the pages load */
-    const ll=document.createElement('div'); ll.className='load-line'; ll.id='loadLine'; const LL_SRC='Reading STP Deals [LIVE] (Google Sheets)'; ll.innerHTML='Loading records...<small>'+LL_SRC+'</small>';
+    const ll=document.createElement('div'); ll.className='load-line'; ll.id='loadLine'; const LL_SRC=window.SHEET_MODE?'Reading STP Deals [LIVE] (Google Sheets)':'Fetching from Airtable, 100 at a time'; ll.innerHTML='Loading records...<small>'+LL_SRC+'</small>';
     app.insertBefore(ll,app.firstChild);
     records=await fetchAll(token,(n,pages)=>{ const e=document.getElementById('loadLine'); if(e) e.innerHTML=esc(loadMsg(n,pages))+'<small>'+LL_SRC+'</small>'; });
     { const e=document.getElementById('loadLine'); if(e) e.innerHTML='Loaded '+records.length.toLocaleString('en-GB')+' records. Building the screen...'; }
@@ -8520,8 +8676,8 @@ async function init(){
   }catch(e){
     const isNet=/failed to fetch|load failed|networkerror/i.test(String(e.message||e));
     app.innerHTML='<div class="card error"><h2>Could not load data</h2><p>'+esc(e.message||e)+'</p>'+
-      (isNet?'<div style="margin-top:12px;line-height:1.7"><b>Browser or network block.</b> Open this file in Google Chrome from a <b>file:///</b> address. Previews inside other apps and Safari may block local pages from calling the internet. Allow <b>script.google.com</b> in ad-blockers or VPN tools.</div>':'')+
-      '<button class="btn" id="reTok" type="button" style="margin-top:16px">Re-enter the link</button></div>';
+      (isNet?'<div style="margin-top:12px;line-height:1.7"><b>Browser or network block.</b> Open this file in Google Chrome from a <b>file:///</b> address. Previews inside other apps and Safari may block local pages from calling the internet. Allow <b>'+(window.SHEET_MODE?'script.google.com':'api.airtable.com')+'</b> in ad-blockers or VPN tools.</div>':'')+
+      '<button class="btn" id="reTok" type="button" style="margin-top:16px">Re-enter token</button></div>';
     document.getElementById('reTok').onclick=()=>{localStorage.removeItem('atToken');location.reload();};
   }
 }
@@ -8558,9 +8714,12 @@ async function init(){
     }
   },true);
   if(!window.SHEET_MODE){
-    /* Not connected: show the Connect screen. v3.24.0: Airtable is gone, so an old saved token is no longer used here.
-       It is left in place, because spotted.html reads the same atToken. Connecting is done by opening the one-tap #connect link. */
-    if(localStorage.getItem('atToken')==='sheet') localStorage.removeItem('atToken');
+    /* Not connected, but an Airtable token is saved: leave the page exactly as it was (v3.14.0 behaviour).
+       Connecting is done by opening the one-tap #connect link. */
+    const tok=localStorage.getItem('atToken');
+    if(tok&&tok!=='sheet') return;
+    if(tok==='sheet') localStorage.removeItem('atToken');
+    /* Nothing saved: show the Sheet setup instead of the old Airtable token screen. */
     init=async function(){
       wireStaticControls(); syncFilterUI();
       document.getElementById('filterShell').classList.add('hidden');

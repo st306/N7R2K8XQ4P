@@ -44,58 +44,105 @@ a{color:#9bbcff}
   <textarea id="notes" placeholder="Details (optional). Safe to do at the lights or when parked."></textarea>
   <button class="save" id="save">Save details</button>
 </div>
-<div id="tok"><small>Airtable token (once only, stays on this phone):</small><input id="tokin" type="password" autocomplete="off" placeholder="pat..."><button class="save" id="toksave" style="margin-top:8px">Save token</button></div>
+<div id="tok"><small>Connect once on this phone. Paste the two things from the Property chat (the same link and key the Brain uses). They stay on this phone.</small>
+  <input id="shUrl" autocomplete="off" placeholder="Web app link: https://script.google.com/macros/s/.../exec" style="margin-top:8px">
+  <input id="shKey" type="password" autocomplete="off" placeholder="Key" style="margin-top:8px">
+  <button class="save" id="consave" style="margin-top:8px">Connect</button></div>
 <button class="save" id="retry" style="display:none;background:#444;margin-top:10px">Retry upload</button>
-<p><small id="queue"></small> <a href="#" id="newtok">Replace token</a></small></p>
+<p><small id="queue"></small> <small><a href="#" id="newcon">Change connection</a></small></p>
 <p><small><a href="./">Open the Brain</a></small></p>
 </main>
 <script>
+/* Spotted v2.0.0 (26/12/2026, Stu "T yes, rewire Spotted to the Sheet"). Airtable is gone. Each spot is saved through the
+   same Apps Script link the Brain uses, as a row in the Sheet's Brain fields tab with a key starting "spotted:".
+   The link and key are read from this phone (sheetUrl, sheetKey), never from this code. Every save sends the whole
+   spot, so a later save (street, tag, notes) can never lose the location. Rollback: git revert this commit. */
 (function(){
 'use strict';
-var BASE='appjVRP7n8LtgDkKn', TABLE='tblt4qzS2NyHzJw5v';
-var API='https://api.airtable.com/v0/'+BASE+'/'+TABLE;
+var LS_URL='sheetUrl', LS_KEY='sheetKey';
 var $=function(i){return document.getElementById(i)};
 var cur=null, tag=null, lastErr='';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function say(h){$('status').innerHTML=h}
-function token(){return ls('atToken')}
-function hdr(){return {'Authorization':'Bearer '+token(),'Content-Type':'application/json'}}
-function getQ(){try{return JSON.parse(ls('spottedQueue')||'[]')}catch(e){return[]}}
-function setQ(q){ls('spottedQueue',JSON.stringify(q));$('queue').textContent=q.length?q.length+' waiting to upload (will retry when signal returns)':''}
+/* Street names and error text come from outside, so they are escaped before they are shown. */
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var LINK_RE=/^https:\/\/script\.google(usercontent)?\.com\//;
+/* One-tap connect, same form as the Brain: #connect=<web app URL>|<key>. Stored, then removed from the address bar. */
+var cm=/[#&]connect=([^&]+)/.exec(location.hash||'');
+if(cm){
+  try{ var cv=decodeURIComponent(cm[1]), ci=cv.lastIndexOf('|'), cu=ci>0?cv.slice(0,ci).trim():'', ck=ci>0?cv.slice(ci+1).trim():'';
+    if(LINK_RE.test(cu)&&ck){ ls(LS_URL,cu); ls(LS_KEY,ck); } /* only a Google Apps Script link is accepted */
+  }catch(e){}
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+}
+function link(){var u=ls(LS_URL),k=ls(LS_KEY);return (u&&k)?{u:u,k:k}:null}
+function getQ(){try{var q=JSON.parse(ls('spottedQueue')||'[]');return Array.isArray(q)?q.map(norm).filter(Boolean):[]}catch(e){return[]}}
+function setQ(q){ls('spottedQueue',JSON.stringify(q));$('queue').textContent=q.length?q.length+' waiting to upload (will retry when signal returns)':'';$('retry').style.display=q.length?'block':'none'}
+/* A spot queued by the old Airtable version is carried over, not dropped. */
+function norm(it){
+  if(!it||typeof it!=='object')return null;
+  if(it.key&&it.fields)return it;
+  var at=it['Spotted at']||new Date().toISOString();
+  var f={type:'spotted',at:at,stage:'Spotted'};
+  if(it['Latitude']!=null)f.lat=it['Latitude']; if(it['Longitude']!=null)f.lng=it['Longitude'];
+  if(it['Accuracy m']!=null)f.accuracy_m=it['Accuracy m']; if(it['Spotted'])f.label=it['Spotted'];
+  return {key:'spotted:'+at,fields:f};
+}
 function pos(){return new Promise(function(res,rej){
   if(!navigator.geolocation)return rej(new Error('No GPS on this device'));
   navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
 })}
-function ft(f){return fetch(f.u,f.o).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
-function create(fields){
-  return fetch(API,{method:'POST',headers:hdr(),body:JSON.stringify({records:[{fields:fields}],typecast:true})})
-   .then(chk).then(function(j){return j.records[0].id});
+/* A request that hangs on weak signal is given up after a set time, so the button never stays stuck. */
+function timed(url,opt,ms){
+  var ac=(typeof AbortController!=='undefined')?new AbortController():null, o=opt||{};
+  if(ac)o.signal=ac.signal;
+  var t=setTimeout(function(){if(ac)ac.abort()},ms);
+  return fetch(url,o).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw (e&&e.name==='AbortError')?new Error('No reply in time'):e});
 }
-function patch(id,fields){
-  return fetch(API,{method:'PATCH',headers:hdr(),body:JSON.stringify({records:[{id:id,fields:fields}],typecast:true})})
-   .then(chk);
+/* Same request the Brain sends for its own saves. No decision is sent, so the Buy list is never touched. */
+function post(key,fields){
+  var L=link(); if(!L)return Promise.reject(new Error('This phone is not connected'));
+  return timed(L.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:L.k,key:key,fields:fields})},25000)
+   .then(function(r){return r.json().catch(function(){return {error:'no reply'}}).then(function(d){
+     if(!r.ok||!d||d.error||!d.ok)throw new Error('Save to the Sheet failed: '+((d&&d.error)||r.status));
+     return d})});
 }
-function chk(r){
-  if(r.ok)return r.json();
-  return r.text().then(function(t){var m='';try{var e=JSON.parse(t).error;m=(e&&(e.message||e.type))||''}catch(x){}
-    throw new Error('Airtable '+r.status+(m?': '+m:'')+(r.status===401||r.status===403?' (token wrong or not allowed to write to this base)':''))});
+/* Saves for one spot go one at a time, in order, and each sends the spot as it is at that moment.
+   A save that works removes any older copy of that spot from the phone's queue. */
+function send(c){
+  var run=function(){return post(c.key,c.fields).then(function(d){drop(c.key);return d})};
+  c.chain=(c.chain||Promise.resolve()).then(run,run);
+  return c.chain;
 }
+function drop(key){var q=getQ(), n=q.filter(function(x){return x.key!==key}); if(n.length!==q.length)setQ(n)}
 function geocode(lat,lng){
   var out={};
-  var a=fetch('https://api.postcodes.io/postcodes?lon='+lng+'&lat='+lat+'&limit=1').then(function(r){return r.json()}).then(function(j){
+  var a=timed('https://api.postcodes.io/postcodes?lon='+lng+'&lat='+lat+'&limit=1',null,8000).then(function(r){return r.json()}).then(function(j){
     var p=j&&j.result&&j.result[0]; if(p){out.pc=p.postcode;out.dist=p.outcode}}).catch(function(){});
-  var b=fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat='+lat+'&lon='+lng).then(function(r){return r.json()}).then(function(j){
+  var b=timed('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat='+lat+'&lon='+lng,null,8000).then(function(r){return r.json()}).then(function(j){
     var ad=j&&j.address; if(ad){out.street=ad.road||ad.pedestrian||ad.residential||'';out.town=ad.suburb||ad.town||ad.village||ad.city||''}}).catch(function(){});
   return Promise.all([a,b]).then(function(){return out});
 }
+var flushing=null;
 function flush(){
-  var q=getQ(); if(!q.length||!token())return Promise.resolve();
-  var left=[]; var p=Promise.resolve();
-  q.forEach(function(item){p=p.then(function(){return create(item).catch(function(er){left.push(item);lastErr=er.message||String(er)})})});
-  return p.then(function(){setQ(left)});
+  if(flushing)return flushing;
+  var q=getQ(); if(!q.length||!link())return Promise.resolve();
+  var p=Promise.resolve();
+  q.forEach(function(item){p=p.then(function(){
+    var sent=JSON.stringify(item.fields);
+    return post(item.key,item.fields).then(function(){
+      /* Re-read the queue: remove this spot only if the copy waiting is the one just sent. A newer copy stays. */
+      setQ(getQ().filter(function(x){return !(x.key===item.key&&JSON.stringify(x.fields)===sent)}));
+    },function(er){lastErr=er.message||String(er)});
+  })});
+  flushing=p.then(function(){flushing=null},function(){flushing=null});
+  return flushing;
 }
+/* Put a spot on the phone's queue, replacing an older copy of the same spot. */
+function keep(key,fields){var q=getQ().filter(function(x){return x.key!==key}); q.push({key:key,fields:JSON.parse(JSON.stringify(fields))}); setQ(q)}
+function showConnect(msg){$('tok').style.display='block'; if(msg)say(msg)}
 function go(){
-  if(!token()){$('tok').style.display='block';say('Paste your Airtable token first.');return}
+  if(!link()){showConnect('Connect this phone first, below.');return}
   $('big').disabled=true; $('after').style.display='none'; tag=null; cur=null;
   [].forEach.call(document.querySelectorAll('#tags button'),function(b){b.classList.remove('on')});
   $('notes').value='';
@@ -103,39 +150,51 @@ function go(){
   say('Getting location...');
   pos().then(function(p){
     var lat=+p.coords.latitude.toFixed(6), lng=+p.coords.longitude.toFixed(6), acc=Math.round(p.coords.accuracy||0);
-    var base={'Spotted':lat+', '+lng,'Spotted at':when,'Latitude':lat,'Longitude':lng,'Accuracy m':acc,'Stage':'Spotted'};
-    return create(base).then(function(id){
-      cur={id:id,lat:lat,lng:lng};
-      say('<b>Logged.</b> Finding the street...');
-      $('after').style.display='block';
+    var fields={type:'spotted',at:when,lat:lat,lng:lng,accuracy_m:acc,stage:'Spotted',label:lat+', '+lng};
+    cur={key:'spotted:'+when,fields:fields,saved:false};
+    $('after').style.display='block';
+    return send(cur).then(function(){
+      cur.saved=true; say('<b>Logged.</b> Finding the street...');
+    },function(e){
+      keep(cur.key,fields);
+      say('<b>Not uploaded.</b> '+esc(e.message||e)+'. Kept on the phone. Tap <b>Retry upload</b> below.');
+    }).then(function(){
+      var c=cur;
       return geocode(lat,lng).then(function(g){
-        var f={}; if(g.street){f['Street']=g.street;f['Spotted']=g.street+(g.town?', '+g.town:'')}
-        if(g.pc){f['Postcode']=g.pc;f['Postcode District']=g.dist}
-        cur.label=g.street?g.street+(g.pc?' '+g.pc:''):'location only';
-        say('<b>Logged:</b> '+cur.label+'. Add details below if you want.');
-        if(Object.keys(f).length)return patch(id,f).catch(function(){});
+        if(g.street){c.fields.street=g.street; if(g.town)c.fields.town=g.town; c.fields.label=g.street+(g.town?', '+g.town:'')}
+        if(g.pc){c.fields.postcode=g.pc; c.fields.district=g.dist}
+        c.label=g.street?g.street+(g.pc?' '+g.pc:''):'location only';
+        if(!g.street&&!g.pc){ if(c.saved)say('<b>Logged:</b> location only. Add details below if you want.'); return; }
+        if(!c.saved){keep(c.key,c.fields);return}
+        return send(c).then(function(){say('<b>Logged:</b> '+esc(c.label)+'. Add details below if you want.')},
+          function(){keep(c.key,c.fields); say('<b>Logged the location.</b> The street is kept on the phone. Tap <b>Retry upload</b> below.')});
       });
-    }).catch(function(e){
-      var f=base; var q=getQ(); q.push(f); setQ(q);
-      say('<b>Not uploaded.</b> '+(e.message||e)+'. Kept on the phone. Tap <b>Retry upload</b> below.');$('retry').style.display='block';
     });
   }).catch(function(e){
-    say('<b>No location.</b> '+(e.code===1?'Allow location for this page in the phone settings.':(e.message||e)));
+    say('<b>No location.</b> '+(e.code===1?'Allow location for this page in the phone settings.':esc(e.message||e)));
   }).then(function(){$('big').disabled=false});
 }
 $('big').onclick=go;
 $('tags').onclick=function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-t'); if(!t)return;
   tag=t;[].forEach.call(this.children,function(b){b.classList.toggle('on',b===e.target)})};
 $('save').onclick=function(){
-  if(!cur)return; var f={}; if(tag)f['Tag']=tag; if($('notes').value.trim())f['Notes']=$('notes').value.trim();
-  if(!Object.keys(f).length){say('Nothing to add. Already logged.');return}
-  patch(cur.id,f).then(function(){say('<b>Saved:</b> '+(cur.label||'')+(tag?' ('+tag+')':''));$('after').style.display='none'})
-   .catch(function(e){say('Could not save details: '+(e.message||e))});
+  if(!cur)return; var n=$('notes').value.trim();
+  if(!tag&&!n){say('Nothing to add. Already logged.');return}
+  if(tag)cur.fields.tag=tag; if(n)cur.fields.notes=n;
+  var c=cur;
+  send(c).then(function(){say('<b>Saved:</b> '+esc(c.label||'')+(tag?' ('+esc(tag)+')':''));$('after').style.display='none'})
+   .catch(function(e){keep(c.key,c.fields); say('Details kept on the phone, not uploaded yet: '+esc(e.message||e)+'. Tap <b>Retry upload</b> below.'); $('after').style.display='none'});
 };
-$('retry').onclick=function(){say('Retrying...');flush().then(function(){var n=getQ().length;say(n?'Still not uploaded ('+n+' waiting): '+lastErr:'<b>Uploaded.</b>');if(!n)$('retry').style.display='none'})};
-$('newtok').onclick=function(e){e.preventDefault();ls('atToken',null);$('tok').style.display='block';say('Paste a fresh Airtable token.')};
-$('toksave').onclick=function(){var v=$('tokin').value.trim(); if(v){ls('atToken',v);$('tok').style.display='none';say('Token saved. Tap the button.');flush()}};
-setQ(getQ()); window.addEventListener('online',flush); flush();
+$('retry').onclick=function(){say('Retrying...');flush().then(function(){var n=getQ().length;say(n?'Still not uploaded ('+n+' waiting): '+esc(lastErr):'<b>Uploaded.</b>')})};
+$('newcon').onclick=function(e){e.preventDefault();showConnect('Paste the link and key, then tap Connect.')};
+$('consave').onclick=function(){
+  var u=$('shUrl').value.trim(), k=$('shKey').value.trim();
+  if(LINK_RE.test(u)&&k){ls(LS_URL,u);ls(LS_KEY,k);$('shKey').value='';$('tok').style.display='none';say('Connected. Tap the button.');flush()}
+  else say('That link does not look like an Apps Script web app link.');
+};
+setQ(getQ());
+if(!link())showConnect('Connect this phone once, below. Then tap the button when you see one.');
+window.addEventListener('online',flush); flush();
 })();
 </script>
 </body>

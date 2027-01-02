@@ -1251,7 +1251,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><h1>Property Brain · v3.23.2</h1><div class="sub">Buy better deals faster through superior intelligence · build 2026-11-26 · STP Deals [LIVE]</div></div>
+  <div class="brand"><h1>Property Brain · v3.25.0</h1><div class="sub">Buy better deals faster through superior intelligence · build 2027-01-01 · STP Deals [LIVE]</div></div>
   <button class="hdr-search" id="hdrSearch" type="button" aria-label="Search for a house by street, postcode or agent"><span aria-hidden="true">⌕</span> Search</button>
   <button class="hdr-more" id="hdrMore" type="button" aria-expanded="false" aria-label="Search, refresh and tools">☰</button>
   <div class="modes" aria-label="Dashboard mode">
@@ -1402,7 +1402,7 @@ function isEdinburghRec(r){ const f=(r&&r.fields)||{}; return isEdinburghZone((f
    listings, quoted plot names and unnumbered same-street pairs are not merged unless cross-portal at the same price and beds; decision
    bar padding includes the safe area and re-checks on resize; fades show cut-off tabs. Update banner fires only when App Control is
    NEWER than BUILD (the phone copy runs ahead of Drive). Rollback: commit 4aecf44 (v3.13.4). */
-const BUILD='3.24.0'; /* v3.24.0 (26/12/2026, Stu "T yes, remove the Airtable code"): every call to Airtable is removed, with the token setup screen. A browser that is not connected shows the Connect screen; an old saved Airtable token is cleared, since nothing reads it now (Spotted v2.0.0 uses the Sheet link too). Connected behaviour is unchanged. Field keys that still look like Airtable ids are only names used inside the page and in the Sheet's Brain fields tab. Rollback: git revert this commit. */
+const BUILD='3.25.0'; /* v3.25.0 (01/01/2027, Stu "Draft it"): the save queue sends decisions to the Sheet in batches of up to 50 in one call, with single saves as the fallback. No change to what is written. Rollback: git revert this commit. */ /* v3.24.0 (26/12/2026, Stu "T yes, remove the Airtable code"): every call to Airtable is removed, with the token setup screen. A browser that is not connected shows the Connect screen; an old saved Airtable token is cleared, since nothing reads it now (Spotted v2.0.0 uses the Sheet link too). Connected behaviour is unchanged. Field keys that still look like Airtable ids are only names used inside the page and in the Sheet's Brain fields tab. Rollback: git revert this commit. */
 const BUILD_3232_NOTE='3.23.2'; /* v3.23.3 (14/12/2026): D (Duplicate) writes pass_reason 'Duplicate (Stu date)' to the Sheet with the N. Rollback: git revert this commit. */ /* v3.23.2 (26/11/2026, Maintenance, Stu 15:36): Why pass? has four reasons: Turnkey, No Margin, Under Offer (drafts the agent email), Under Offer, No Interest (no draft). Rollback: git revert this commit (previous 88c491c). */ const BUILD_3231_NOTE='3.23.1'; /* v3.23.1 (25/11/2026, Maintenance, auto-fix rule; Stu 23:02 "I cant see the map"): the Book a viewing map is always drawn and shows every live Yes house (Decide, Book a viewing, refurb, With agents; not Passed), coloured by bucket with a key; the list-to-pin link for houses to book is unchanged. Rollback: git revert this commit (previous 92fe458 page). */ const BUILD_3230_NOTE='3.23.0'; /* v3.23.0 (20/11/2026, Stu T 16:54; triage row 29; design DESIGN_ScreenCut_20261119 Option A): two nav buttons, Today and Buckets. Today opens the triage card while anything is untriaged (tap Today again for the tiles). Buckets carries one strip: Decide, Book a viewing, With agents, Passed, Watch. The six internal modes, keys, refresh holds and the card are unchanged; the Review nav button is gone (Stu 19 Nov: no review). Rollback: git revert this commit (previous 80af340). */ const BUILD_3224_NOTE='3.22.4'; /* v3.22.4 (20/11/2026, Stu T 16:54; triage rows 30, 31, 32): map tiles from OpenStreetMap (CARTO now wants a key); houses with only a part postcode (e.g. KA13) get a pin at the area centre and houses with none are listed under the map; Proceed no longer asks for a viewing date. Rollback: git revert this commit (previous a78de71 page, dd91419 main). */ const BUILD_3223_NOTE='3.22.3'; /* v3.22.3 (17/11/2026, Stu T): Triage health strip shows Inputs and Data only; Pipeline removed (it read retired Airtable fields and was always red). Tapping a light says why. Rollback: git revert this commit (previous 8130a57). */ const BUILD_3222_NOTE='3.22.2'; /* v3.22.2 (17/11/2026, Stu "batch yes"): tap the saving pill to save a copy of unsaved decisions for Claude to write in bulk, then clear them once Claude confirms. Rollback: git revert this commit (previous dfb9408). */ const BUILD_3221_NOTE='3.22.1'; /* v3.22.1 (13/11/2026, Stu 16:29: no search on the phone): a Search button on the phone header opens the search box with the cursor in it. Rollback: git revert this commit (previous 528c9ba). */ const BUILD_3220_NOTE='3.22.0'; /* v3.22.0 (12/11/2026, Go Live, Stu Yes 23:45): house card boxes for HR value, Viewing date, Viewed, Note of interest and Closing date, saved to Live deals J/K, X, Y, Z, AA through the Sheet link (script Version 13). Rollback: git revert this commit (previous e4551db). */ const BUILD_3212_NOTE='3.21.2'; /* v3.21.2 (12/11/2026, Go Live card test): Open Home Report button under the address on the house card when Live deals has an HR link. Rollback: git revert this commit (previous 274f698). */ const BUILD_3211_NOTE='3.21.1'; /* v3.21.1 (12/11/2026, Stu in-app 11 Nov 01:26: save message covered the bottom buttons): on phones the toast shows at the top and ignores taps. Rollback: git revert this commit (previous cba3206). */ const BUILD_3210_NOTE='3.21.0'; /* v3.21.0 (09/11/2026, Stu: "approve stage 2"): triage card is Yes or No, with Yes, needs refurb (writes R) under it; No Picture, Watch and Yes + analysis removed from triage (buttons, phone bar, keys P, W, Shift+Y). Old R, P and Watch data untouched; Watch screen and Review unchanged. Rollback: git revert this commit (previous fe6a6cc). */ /* v3.20.0 (04/11/2026, Stu: "Yes, run the rename"): the five Airtable field IDs kept in Brain fields (Potential deal, Triage date, Decision, Pass reason, Notes) are now potential_deal, triage_date, airtable_decision, pass_reason, notes when the page is connected to the Sheet. Old keys are still read and are renamed on read and on save. Airtable-token mode keeps the old IDs. Rollback: git revert this commit and restore the sheet tab ARCHIVE_Brain fields_20261104 over Brain fields. */ /* v3.19.0 (03/11/2026): Pass - Under Offer now calls the Sheet link underOffer action (Gmail draft, never sent). */ /* v3.18.0 (31/10/2026): house card Live deals panel (HR in, HR link, HR value, agent, email, thread W, Max offer + PROVISIONAL, viewing X; blank = GAP), Request Home Report and Draft decline open Gmail compose (nothing sent), Book a viewing sorted by agent then town. Rollback: git revert, previous e4b74ec. */ /* v3.17.0 (30/10/2026): HR in date counts as report in; six Pass reasons; 1 h cache keyed on build. Rollback: git revert, previous 72b734a. */ /* v3.15.0 (26/10/2026): reads and writes the STP Deals Sheet once connected (adapter at the foot of the page); unconnected browsers keep v3.14.0 Airtable behaviour. Rollback: commit 7d22d2d. */ const BUILD_3140_NOTE='3.14.0'; /* v3.14.0 (20/10/2026): Review tab runs on the Deal Engine maths. Rollback: commit 12ca561 (v3.13.5). */ const BUILD_PREV_NOTE='3.13.5'; /* v3.13.5 changelog above. Previous: v3.13.4 (18/10/2026), rollback commit 4aecf44. Before that: v3.13.3 (18/10/2026), rollback commit 2cd1d1d. Before that: v3.13.2 (15/10/2026): v3.13.2 (15/10/2026): red-flag button logs to the Property Sprint Register (tbl5l7bViIJjBvfzz), not the dead capture queue. */
 /* v3.4.0 (28/08/2026), AC-BRAINUX-WINDOW-01 + AC-BRAIN-PROCEEDFLOW-01.
    THE YES BOARD BECOMES THE "WHERE WE ARE" SCREEN. Stu, 27/08, verbatim:
@@ -8606,9 +8606,15 @@ async function init(){
     return d;
   }
   async function sheetPost(key,fields,decision){
-    const r=await fetch(URL0,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({k:KEY0,key:key,fields:normKeys(fields),decision:decision})});
-    const d=await r.json().catch(()=>({error:'no reply'}));
+    /* v3.25.0: a save that never answers is given up after 90 s, so it is retried and cannot hold the queue. */
+    const ctl=(typeof AbortController==='function')?new AbortController():null;
+    const timer=ctl?setTimeout(()=>{ try{ ctl.abort(); }catch(_){} },90000):null;
+    let r,d;
+    try{
+      r=await fetch(URL0,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl?ctl.signal:undefined,
+        body:JSON.stringify({k:KEY0,key:key,fields:normKeys(fields),decision:decision})});
+      d=await r.json().catch(()=>({error:'no reply'}));
+    }finally{ if(timer) clearTimeout(timer); }
     if(!r.ok||d.error||!d.ok) throw new Error('Save to the Buy list failed: '+(d.error||r.status)+'. Nothing was changed.');
     return d;
   }
@@ -8815,9 +8821,76 @@ async function init(){
       p.remove(); sqPill(); toast('Cleared. '+sq.length+' still to save.',4000);
     };
   }
+  /* v3.25.0 (01/01/2027, Stu "Draft it"): the queue now sends up to 50 decisions in ONE call (Brain Script action 'batch',
+     live 01/01/2027) instead of one call per decision. Measured: 50 saved in about 10 s, against about 10 a minute before.
+     Each decision is written by the script exactly as a single save is. Still only the oldest decision per house goes on
+     the wire, so the latest wins. A decision leaves the queue only when the script names it as saved; anything else stays
+     and retries. If the script does not answer as a batch (an old version, or any reply with no results list), the page
+     goes back to one save at a time for 10 minutes, as before. Rollback: git revert this commit. */
+  const SQ_BATCH=50, SQ_BATCH_TIMEOUT=90000; let sqBatchBusy=false, sqBatchOffUntil=0, sqNetFails=0, sqBusyRuns=0, sqRecent=[];
+  const sqFail=(it,msg)=>{
+    it.tries=(it.tries||0)+1; it.err=String(msg||'not saved');
+    it.next=Date.now()+Math.min(60000,2000*Math.pow(2,it.tries-1));
+    if(it.tries===5) toast('A save to the Buy list has failed 5 times. It is kept here and still retrying.',5000);
+  };
+  async function sqBatchSend(batch){
+    const ctl=(typeof AbortController==='function')?new AbortController():null;
+    const timer=ctl?setTimeout(()=>{ try{ ctl.abort(); }catch(_){} },SQ_BATCH_TIMEOUT):null;
+    let d=null, netErr='';
+    try{
+      const r=await fetch(URL0,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl?ctl.signal:undefined,
+        body:JSON.stringify({k:KEY0,action:'batch',items:batch.map(x=>({key:x.key,fields:normKeys(x.fields),decision:x.decision}))})});
+      d=await r.json().catch(()=>null);
+      if(!d) netErr='no reply ('+r.status+')';
+    }catch(e){ netErr=String(e&&e.message||e); }
+    finally{ if(timer) clearTimeout(timer); }
+    if(netErr){                                                                         /* nothing heard back: keep all, retry */
+      batch.forEach(it=>sqFail(it,netErr));
+      if(++sqNetFails>=3){ sqNetFails=0; sqBatchOffUntil=Date.now()+600000; }           /* three in a row: single saves for 10 minutes */
+      return;
+    }
+    sqNetFails=0;
+    if(!Array.isArray(d.results)){
+      if(d.error==='busy'){                                                             /* the Sheet is mid-write: wait 3 s, 6 s, 12 s ... up to 60 s */
+        const wait=Math.min(60000,3000*Math.pow(2,sqBusyRuns++));
+        batch.forEach(it=>{ it.err='busy'; it.next=Date.now()+wait; }); return;
+      }
+      sqBatchOffUntil=Date.now()+600000;                                                /* not a batch answer: single saves for 10 minutes */
+      return;
+    }
+    sqBusyRuns=0;
+    const gone=new Set(); let anyOk=false;
+    batch.forEach((it,i)=>{
+      const res=d.results[i];
+      if(res&&res.ok===true&&String(res.key)===String(it.key)){ gone.add(it.id); anyOk=true; sqRecent.push({key:it.key,fields:it.fields,at:Date.now()}); }
+      else if(res&&res.error==='not reached') it.next=-1;                              /* the script ran out of time: send again, not a failure */
+      else sqFail(it,res&&res.error||'no result');
+    });
+    if(!anyOk) batch.forEach(it=>{ if(it.next===-1) it.next=Date.now()+3000; });        /* nothing got through: do not resend at once */
+    if(gone.size) sq=sq.filter(x=>!gone.has(x.id));
+  }
   function sqPump(){
     if(sqTimer){ clearTimeout(sqTimer); sqTimer=null; }
     const now=Date.now(), seen=new Set(); let wake=Infinity;
+    if(now>=sqBatchOffUntil){
+      if(!sqBatchBusy&&!inFlight.size){
+        const batch=[];
+        for(const it of sq){
+          if(seen.has(it.key)) continue; seen.add(it.key); /* only the oldest item per house may be on the wire */
+          if((it.next||0)>now){ wake=Math.min(wake,it.next); continue; }
+          batch.push(it); if(batch.length>=SQ_BATCH) break;
+        }
+        if(batch.length){
+          sqBatchBusy=true; batch.forEach(it=>inFlight.add(it.id));
+          sqBatchSend(batch).catch(e=>{ batch.forEach(it=>sqFail(it,e&&e.message||e)); })
+            .finally(()=>{ batch.forEach(it=>inFlight.delete(it.id)); sqBatchBusy=false; sqSave(); sqPill(); sqPump(); });
+        }
+      }
+      if(wake<Infinity) sqTimer=setTimeout(sqPump,Math.max(50,wake-Date.now()));
+      sqPill();
+      return;
+    }
+    wake=sqBatchOffUntil; /* single saves, as before v3.25.0; batches are tried again after the pause */
     for(const it of sq){
       if(seen.has(it.key)) continue; seen.add(it.key); /* only the oldest item per house may be on the wire */
       if(inFlight.has(it.id)) continue;
@@ -8838,8 +8911,10 @@ async function init(){
   window.addEventListener('online',()=>{ sq.forEach(x=>{ x.next=0; }); sqPump(); });
   /* Unsaved writes are laid over every read, so a refresh can never undo a decision still on the queue. */
   function sqOverlay(list){
-    if(!sq.length) return list;
+    const cut=Date.now()-180000; sqRecent=sqRecent.filter(x=>x.at>cut); /* v3.25.0: a read that started before a batch landed cannot undo it on screen */
+    if(!sq.length&&!sqRecent.length) return list;
     const byId=new Map(list.map(r=>[r.id,r]));
+    for(const it of sqRecent){ const r=byId.get(it.key); if(r) Object.assign(r.fields,normKeys(it.fields)); }
     for(const it of sq){ const r=byId.get(it.key); if(r) Object.assign(r.fields,normKeys(it.fields)); }
     return list;
   }
